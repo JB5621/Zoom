@@ -4,6 +4,9 @@ const path = require('path');
 const fs = require('fs');
 
 const root = path.resolve(__dirname, '..');
+// The backend's port. Kept in step with the default in server/server.js
+// and client/vite.config.js.
+const API_PORT = 5001;
 const isWin = process.platform === 'win32';
 const npmCmd = 'npm';
 
@@ -71,7 +74,8 @@ function detectScheme(host, port) {
   return new Promise((resolve) => {
     const tls = require('tls');
     const socket = tls.connect(
-      { host, port, rejectUnauthorized: false, servername: host },
+      // A server name must be a host name, never an IP address (RFC 6066).
+      { host, port, rejectUnauthorized: false, ...(require('net').isIP(host) ? {} : { servername: host }) },
       () => { socket.destroy(); resolve('https'); }
     );
     socket.setTimeout(1000);
@@ -83,11 +87,12 @@ function detectScheme(host, port) {
 function supportsRoomRequests(scheme) {
   return new Promise(resolve => {
     const transport = require(scheme === 'https' ? 'https' : 'http');
-    const req = transport.get(`${scheme}://127.0.0.1:5000/api/health`, { rejectUnauthorized: false }, res => {
+    const req = transport.get(`${scheme}://127.0.0.1:${API_PORT}/api/health`, { rejectUnauthorized: false }, res => {
       let body = '';
       res.on('data', chunk => { body += chunk; });
       res.on('end', () => {
-        try { resolve(res.statusCode === 200 && JSON.parse(body).roomCreationApproval === true); }
+        // Current backends create rooms instantly and say so here.
+        try { resolve(res.statusCode === 200 && JSON.parse(body).instantRooms === true); }
         catch { resolve(false); }
       });
     });
@@ -97,16 +102,16 @@ function supportsRoomRequests(scheme) {
 }
 
 (async () => {
-  serverWasAlreadyRunning = await isPortOpen('127.0.0.1', 5000);
+  serverWasAlreadyRunning = await isPortOpen('127.0.0.1', API_PORT);
   let apiScheme = 'https'; // what we start ourselves, below
   if (serverWasAlreadyRunning) {
-    apiScheme = await detectScheme('127.0.0.1', 5000);
+    apiScheme = await detectScheme('127.0.0.1', API_PORT);
     if (!await supportsRoomRequests(apiScheme)) {
-      console.error('The backend on port 5000 is out of date and cannot handle room creation requests. Stop that backend, then run npm run dev again.');
+      console.error(`The backend on port ${API_PORT} is out of date (started before the latest server changes). Stop it (Ctrl+C in its terminal), then run npm run dev again.`);
       process.exitCode = 1;
       return;
     }
-    console.log(`Port 5000 is already in use; reusing the existing backend server (${apiScheme}).`);
+    console.log(`Port ${API_PORT} is already in use; reusing the existing backend server (${apiScheme}).`);
   } else {
     // ensure certs exist for HTTPS
     try {
@@ -123,6 +128,7 @@ function supportsRoomRequests(scheme) {
       env: {
         ...process.env,
         HTTPS: 'true',
+        PORT: String(API_PORT),
         SSL_KEY_PATH: path.join(root, 'server', 'certs', 'localhost-key.pem'),
         SSL_CERT_PATH: path.join(root, 'server', 'certs', 'localhost.pem'),
       },
@@ -145,7 +151,7 @@ function supportsRoomRequests(scheme) {
         // using relative /api and /socket.io and reaches the backend through
         // this dev server, so the page never has to trust the backend's
         // self-signed certificate and never makes a cross-origin request.
-        DEV_API_TARGET: `${apiScheme}://localhost:5000`,
+        DEV_API_TARGET: `${apiScheme}://localhost:${API_PORT}`,
         // Explicitly cleared: if it leaks in from the ambient environment
         // the browser would call the backend directly and bypass the proxy.
         VITE_SERVER_URL: '',
@@ -153,5 +159,5 @@ function supportsRoomRequests(scheme) {
     });
   }
 
-  console.log(`HTTPS client will run on https://localhost:5173 and proxy /api to ${apiScheme}://localhost:5000`);
+  console.log(`HTTPS client will run on https://localhost:5173 and proxy /api to ${apiScheme}://localhost:${API_PORT}`);
 })();

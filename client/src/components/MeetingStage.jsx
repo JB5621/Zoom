@@ -37,10 +37,10 @@ export default function MeetingStage({ localStream, peers, interpreterIds, myId,
         isMuted={p.isMuted} isVideoOff={p.id === presenterId ? false : p.isVideoOff} isLocal={!!p.local} isAdmin={p.id === adminId}
         speakerId={speakerId} presenting={p.id === presenterId} style={{ width:'100%',height:large ? '100%' : undefined,aspectRatio:'16/9' }} />
       <div className="tile-actions"><button className="icon-btn" onClick={() => setPinned(pinned === p.id ? null : p.id)}>{pinned === p.id ? <><PinOff size={14} /> Unpin</> : <><Pin size={14} /> Pin</>}</button>
-        {p.id === spotlightId && <span style={{background:'#111b',color:'white',padding:5}}>Spotlight</span>}
+        {p.id === spotlightId && <span>Spotlight</span>}
         {p.local && isSharingScreen && <button className="icon-btn" onClick={stopPresentation}><MonitorOff size={14} /> Stop sharing</button>}</div>
     </div>;
   }
   return featured ? <div className="stage-speaker">{tile(featured, true)}<div className="stage-thumbnails">{people.filter(p => p.id !== featured.id).map(p => tile(p))}</div></div>
-    : <div className="stage-grid">{people.map(p => tile(p))}</div>;
+    : <div className="stage-grid" data-count={Math.min(people.length, 3)}>{people.map(p => tile(p))}</div>;
 }

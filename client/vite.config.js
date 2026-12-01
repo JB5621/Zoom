@@ -38,8 +38,8 @@ export default defineConfig({
     const host = true;
     const port = Number(process.env.VITE_DEV_PORT || 5173);
     const defaultApiTarget = hasDefaultCerts
-      ? 'https://localhost:5000'
-      : 'http://localhost:5000';
+      ? 'https://localhost:5001'
+      : 'http://localhost:5001';
 
     // Proxy target. DEV_API_TARGET deliberately has no VITE_ prefix so it
     // is NOT exposed to the browser bundle: it configures where this dev

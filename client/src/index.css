@@ -3,196 +3,132 @@
 }
 
 /* ============================================================
-   Design tokens — dark, video-first.
+   Design tokens — "Oguz Meeting" redesign.
 
-   The meeting UI is chrome around moving video, so the surfaces
-   stay near-black and low-chroma: tiles read as the brightest
-   thing on screen, and the toolbar recedes instead of competing.
-   Every component references these vars, so retheming the app
-   means editing this block and nothing else.
+   Light by default: a cool near-white page, white cards with a
+   hairline edge, one blue accent. The dark theme is the same
+   system on graphite, chosen from the theme toggle. Every
+   component references these vars, so retheming the app means
+   editing this block and nothing else.
    ============================================================ */
 :root {
-  /* ---- Brand palette -------------------------------------------------
-     The nine supplied colours, kept verbatim so the source of every
-     value below is traceable. Semantic tokens reference these.        */
-  --blue-900: #0b0885;   /* deep navy   */
-  --blue-800: #002ae8;   /* saturated   */
-  --blue-700: #0142ea;   /* strong      */
-  --blue-600: #1967f0;   /* vivid       */
-  --blue-400: #248efa;   /* bright sky  */
-  --blue-300: #3fb1fc;   /* light cyan  */
-  --violet-400: #9ba1d6; /* muted lavender */
-  --violet-500: #6162af; /* muted purple   */
-  --paper: #e1e2f2;      /* near-white lavender */
+  /* ---- Type & shape ---------------------------------------------- */
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
 
-  /* ---- Theme-independent ---------------------------------------------
-     Video wells stay dark in BOTH themes: a camera feed is dark content
-     and a white box around it glares in a call. Anything drawn on top of
-     one therefore needs colours that do not flip with the theme.      */
-  --well: #08091C;                    /* video tile background */
-  --on-well: #E8EAF8;                 /* text over a video well */
-  --chip-dark: rgba(8, 9, 28, 0.72);  /* overlay chip on video */
+  /* ---- Brand ------------------------------------------------------ */
+  --blue-700: #0B4FC4;
+  --blue-600: #0F61ED;   /* rgb(15, 97, 237) — the brand accent */
 
-  /* ---- Dark theme (default) ------------------------------------------ */
+  /* ---- Theme-independent ------------------------------------------
+     A live camera feed is dark content, so a tile that is showing
+     video keeps a dark backdrop in both themes. */
+  --well: #0F1114;
+  --on-well: #F6F7F9;
+  --chip-dark: rgba(15, 17, 20, 0.72);
+  --chip-light: rgba(255, 255, 255, 0.9);  /* name chip over a tile */
+  --on-chip-light: #14171C;
+
+  /* ---- Light theme (default) -------------------------------------- */
+  color-scheme: light;
+
+  --bg: #F6F7F9;
+  --bg-stage: #F1F3F6;      /* meeting room backdrop */
+  --surface-1: #FFFFFF;     /* cards, sidebar, panels, modals */
+  --surface-2: #EEF0F4;     /* inputs, muted fills, idle buttons */
+  --surface-3: #E3E6EB;     /* hover / selected tab */
+
+  --border: #E3E6EB;
+  --border-strong: #D5D9E0;
+
+  --text-1: #14171C;
+  --text-2: #4A515C;
+  --text-3: #5F6773;
+  --on-accent: #FFFFFF;
+
+  --accent: var(--blue-600);
+  --accent-hover: var(--blue-700);
+  --accent-soft: #E7EFFE;
+  --accent-soft-hover: #D3E2FD;
+  --accent-text: var(--blue-700);
+  --accent-border: #BBD2FB;
+
+  --info-soft: #E6EDFB;     /* secondary card icon tints */
+  --info-text: #2F5BD3;
+  --tile-off: #E4EAF4;      /* camera-off tile */
+
+  --danger: #D13438;
+  --danger-hover: #B42328;
+  --danger-soft: #FCE7E8;
+  --danger-border: #F4C2C4;
+  --danger-text: #B42328;
+
+  --warn: #A86400;
+  --warn-soft: #FBF0DE;
+  --warn-border: #F0D6A8;
+  --warn-text: #8A5200;
+
+  --success: #0F61ED;
+  --success-soft: #E7EFFE;
+  --success-border: #BBD2FB;
+  --success-text: #0B4FC4;
+
+  --shadow-modal: 0 24px 60px rgba(20, 23, 28, 0.16);
+  --shadow-sm: 0 1px 2px rgba(20, 23, 28, 0.08);
+  --scrim: rgba(20, 23, 28, 0.4);
+  --ring: 0 0 0 3px rgba(15, 97, 237, 0.32);
+}
+
+/* ---- Dark theme ------------------------------------------------------ */
+:root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Surfaces — the palette has no dark neutral, so the base greys are
-     mixed toward --blue-900: they read as part of the same family
-     rather than as neutral charcoal behind blue chrome. */
-  --bg: #060718;          /* app background */
-  --surface-1: #0D0F28;   /* cards, header, toolbar, panels, modals */
-  --surface-2: #151935;   /* inputs, muted fills, default chip */
-  --surface-3: #1F2450;   /* hover / raised */
+  --bg: #0F1114;
+  --bg-stage: #0C0E10;
+  --surface-1: #171A1F;
+  --surface-2: #1F2329;
+  --surface-3: #2A2F37;
 
-  /* Borders */
-  --border: #1E2348;         /* hairline separators, card edges */
-  --border-strong: #2E3566;  /* inputs, emphasized edges */
+  --border: #262B32;
+  --border-strong: #3A404A;
 
-  /* Text */
-  --text-1: var(--paper);         /* headings, primary body */
-  --text-2: var(--violet-400);    /* secondary body */
-  --text-3: var(--violet-500);    /* tertiary, placeholder, meta */
-  --on-accent: #FFFFFF;           /* text on an accent or danger fill */
+  --text-1: #EEF0F3;
+  --text-2: #B4BAC3;
+  --text-3: #959DA8;
 
-  /* Accent — brand blue. The fill is the mid blue so white text on it
-     still clears AA; the lighter sky blues carry accent *text*, which
-     the saturated blues are too dark to do on this background. */
-  --accent: var(--blue-600);
-  --accent-hover: var(--blue-400);
-  --accent-soft: var(--blue-900);  /* tinted surface behind active states */
-  --accent-soft-hover: var(--blue-800); /* active state, hovered */
-  --accent-text: var(--blue-300);  /* accent as a text colour on dark */
+  --accent-hover: #0B4FC4;
+  --accent-soft: #13213F;
+  --accent-soft-hover: #1A2D55;
+  --accent-text: #7FAAFF;
+  --accent-border: #26437A;
 
-  /* Danger / warning / success are not in the brand palette and stay
-     semantic: a blue "leave call" button or a blue MUTED badge would
-     read as decoration instead of as a warning. */
-  --danger: #E5484D;
-  --danger-hover: #F2555A;
-  --danger-soft: #2A1622;
-  --danger-border: #4E2440;
+  --info-soft: #18233A;
+  --info-text: #8FB0FF;
+  --tile-off: #1F2329;
+
+  --danger-hover: #E5484D;
+  --danger-soft: #2E1719;
+  --danger-border: #5A2629;
   --danger-text: #FF9592;
 
   --warn: #F5A524;
-  --warn-soft: #251C1E;
-  --warn-border: #4A3A2C;
+  --warn-soft: #2B2111;
+  --warn-border: #54401C;
   --warn-text: #FFC96B;
 
-  --success: #3DD68C;
-  --success-soft: #0E2433;
-  --success-border: #1C4553;
-  --success-text: #4ADE80;
+  --success: #4C8DFF;
+  --success-soft: #13213F;
+  --success-border: #26437A;
+  --success-text: #7FAAFF;
 
-  /* Elevation — shadows need far more alpha to register on a dark base */
-  --shadow-modal: 0 24px 60px rgba(6, 7, 24, 0.72);
-  --shadow-sm: 0 1px 2px rgba(6, 7, 24, 0.5);
-  --scrim: rgba(6, 7, 24, 0.66);
-  --ring: 0 0 0 3px rgba(25, 103, 240, 0.45);
-}
-
-/* ---- Light theme ------------------------------------------------------
-   Applied when the OS asks for light and the user has not pinned dark,
-   or when the user pins light explicitly. The two blocks below are the
-   same declarations by design — keep them in step when editing.      */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-  color-scheme: light;
-
-  /* Surfaces — the supplied near-white lavender is the page, pure white
-     lifts cards above it. */
-  --bg: var(--paper);
-  --surface-1: #FFFFFF;
-  --surface-2: #EDEFFA;
-  --surface-3: #DCE0F5;
-
-  /* Borders */
-  --border: #C9CEEA;
-  --border-strong: var(--violet-400);
-
-  /* Text */
-  --text-1: var(--blue-900);
-  --text-2: #454A94;
-  --text-3: var(--violet-500);
-
-  /* Accent — the deeper blues, which hold white text on a light page */
-  --accent: var(--blue-700);
-  --accent-hover: var(--blue-800);
-  --accent-soft: #DCE4FE;
-  --accent-soft-hover: #C6D3FD;
-  --accent-text: var(--blue-700);
-
-  /* Status */
-  --danger: #DC2626;
-  --danger-hover: #B91C1C;
-  --danger-soft: #FEF2F2;
-  --danger-border: #FECACA;
-  --danger-text: #B91C1C;
-
-  --warn: #D97706;
-  --warn-soft: #FFFBEB;
-  --warn-border: #FDE68A;
-  --warn-text: #B45309;
-
-  --success: #16A34A;
-  --success-soft: #F0FDF4;
-  --success-border: #BBF7D0;
-  --success-text: #15803D;
-
-  /* Elevation — tinted with the brand navy rather than neutral black */
-  --shadow-modal: 0 24px 60px rgba(11, 8, 133, 0.18);
-  --shadow-sm: 0 1px 2px rgba(11, 8, 133, 0.12);
-  --scrim: rgba(11, 8, 133, 0.38);
-  --ring: 0 0 0 3px rgba(1, 66, 234, 0.30);
-  }
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  /* Surfaces — the supplied near-white lavender is the page, pure white
-     lifts cards above it. */
-  --bg: var(--paper);
-  --surface-1: #FFFFFF;
-  --surface-2: #EDEFFA;
-  --surface-3: #DCE0F5;
-
-  /* Borders */
-  --border: #C9CEEA;
-  --border-strong: var(--violet-400);
-
-  /* Text */
-  --text-1: var(--blue-900);
-  --text-2: #454A94;
-  --text-3: var(--violet-500);
-
-  /* Accent — the deeper blues, which hold white text on a light page */
-  --accent: var(--blue-700);
-  --accent-hover: var(--blue-800);
-  --accent-soft: #DCE4FE;
-  --accent-soft-hover: #C6D3FD;
-  --accent-text: var(--blue-700);
-
-  /* Status */
-  --danger: #DC2626;
-  --danger-hover: #B91C1C;
-  --danger-soft: #FEF2F2;
-  --danger-border: #FECACA;
-  --danger-text: #B91C1C;
-
-  --warn: #D97706;
-  --warn-soft: #FFFBEB;
-  --warn-border: #FDE68A;
-  --warn-text: #B45309;
-
-  --success: #16A34A;
-  --success-soft: #F0FDF4;
-  --success-border: #BBF7D0;
-  --success-text: #15803D;
-
-  /* Elevation — tinted with the brand navy rather than neutral black */
-  --shadow-modal: 0 24px 60px rgba(11, 8, 133, 0.18);
-  --shadow-sm: 0 1px 2px rgba(11, 8, 133, 0.12);
-  --scrim: rgba(11, 8, 133, 0.38);
-  --ring: 0 0 0 3px rgba(1, 66, 234, 0.30);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --ring: 0 0 0 3px rgba(127, 170, 255, 0.4);
 }
 
 html,
@@ -205,7 +141,7 @@ body,
 body {
   margin: 0;
   padding: 0;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   background: var(--bg);
   color: var(--text-1);
   overflow-x: hidden;
@@ -234,7 +170,7 @@ textarea {
 }
 
 ::selection {
-  background: rgba(1, 66, 234, 0.45);
+  background: rgba(15, 97, 237, 0.22);
   color: var(--text-1);
 }
 
@@ -291,7 +227,7 @@ button, input, select, textarea, a {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--blue-700);
+  background: var(--border-strong);
 }
 
 /* ─── RESPONSIVE MEDIA QUERIES ─── */
@@ -398,47 +334,6 @@ button, input, select, textarea, a {
 
   .chat-panel {
     width: min(100vw, 320px);
-  }
-}
-
-/* Controls bar — room-code badge and participant count.
-   Below 1024px they sit inline in the wrapping button row; the
-   absolutely-positioned "pinned to the edges" layout only turns on
-   once the toolbar is guaranteed wide enough that it can't collide
-   with the centered icon row (roughly 600px of buttons at full size
-   plus ~120px of clearance on each side). CSS media queries also
-   react to orientation changes instantly, unlike a one-time JS
-   window.innerWidth check. */
-.controls-room-badge {
-  display: none;
-}
-
-.controls-participant-count {
-  display: flex;
-  align-items: center;
-  gap: clamp(4px, 1vw, 6px);
-  color: var(--text-2);
-  font-size: clamp(0.75rem, 2vw, 0.85rem);
-  background: var(--surface-2);
-  padding: clamp(4px, 1vw, 6px) clamp(8px, 2vw, 12px);
-  border-radius: 8px;
-  border: 1px solid var(--border);
-}
-
-@media (min-width: 1024px) {
-  .controls-room-badge {
-    display: flex;
-    position: absolute;
-    left: clamp(12px, 3vw, 24px);
-  }
-
-  .controls-participant-count {
-    position: absolute;
-    right: clamp(12px, 3vw, 24px);
-    background: transparent;
-    padding: 0;
-    border-radius: 0;
-    border: none;
   }
 }
 

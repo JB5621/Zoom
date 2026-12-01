@@ -64,20 +64,18 @@ export async function createRoom(password, schedule = {}) {
     body: JSON.stringify({ ...schedule, ...(password ? { password } : {}) }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Room requests are unavailable. Restart the backend server and try again.");
-  if (res.status !== 202 || data.state !== "pending" || !data.requestId || data.roomId) {
-    throw new Error("The server did not return a room request. Restart the backend server before trying again.");
+  if (!res.ok) {
+    const error = new Error(data.error || "Could not create the room. Is the server running?");
+    // "room-limit": this person already has an open room, and this is its code.
+    error.code = data.code; error.roomId = data.roomId;
+    throw error;
   }
-  return data;
-}
-
-export async function getRoomCreationRequest(requestId) {
-  const res = await fetch(apiUrl(`/api/room-requests/${encodeURIComponent(requestId)}`), {
-    headers: { Authorization: `Bearer ${localStorage.getItem("oguzmeeting_auth_token") || localStorage.getItem("zoomclone_auth_token") || ""}` },
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const error = new Error(data.error || "Could not check room approval."); error.status = res.status; throw error; }
-  if (data.pass) setRoomPass(data.roomId, data.pass);
+  // Rooms are created straight away; an older server still answers with a
+  // pending request, which it would need an administrator to approve.
+  if (data.state !== "approved" || (!data.roomId && !data.meetingId)) {
+    throw new Error("The server did not create the room. Restart the backend server and try again.");
+  }
+  if (data.pass && data.roomId) setRoomPass(data.roomId, data.pass);
   return data;
 }
 
@@ -158,4 +156,25 @@ export function isSameOrigin(url) {
   } catch {
     return false;
   }
+}
+
+function authHeaders() {
+  return { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("oguzmeeting_auth_token") || localStorage.getItem("zoomclone_auth_token") || ""}` };
+}
+
+/** The signed-in person's own open room, or null. Stores its pass if it has one. */
+export async function getMyRoom() {
+  const res = await fetch(apiUrl("/api/my-room"), { headers: authHeaders() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Could not check for your open room.");
+  if (data.room?.pass) setRoomPass(data.room.roomId, data.room.pass);
+  return data.room || null;
+}
+
+/** Turns off the signed-in person's own room for everyone in it. */
+export async function endMyRoom() {
+  const res = await fetch(apiUrl("/api/my-room"), { method: "DELETE", headers: authHeaders() });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Could not turn off your room.");
+  return data;
 }

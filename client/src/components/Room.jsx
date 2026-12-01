@@ -15,76 +15,126 @@ import DeviceSelector from "./DeviceSelector";
 import SharePicker from "./SharePicker";
 import RecordingIndicator from "./RecordingIndicator";
 import InterpretationPanel from "./InterpretationPanel";
-import { VideoOff, PhoneOff, LogOut, Home } from "./icons";
+import { VideoOff, PhoneOff, LogOut, Home, Link2 } from "./icons";
 import ThemeToggle from "./ThemeToggle";
 import InvitePanel from "./InvitePanel";
 import RoomPasswordGate from "./RoomPasswordGate";
 
 /**
- * The host's way out. Ending the meeting cannot be undone and takes
- * everyone else with it, so the two outcomes are named rather than hidden
- * behind one button, and neither is the default action.
+ * The host's way out. Two choices: end the room for everyone (asked a
+ * second time, because it cannot be undone and the code stops working),
+ * or just leave, which keeps the room open with the same code, link and
+ * QR code so others can stay and the host can come back.
  */
-function LeavePrompt({ participantCount, onEndForEveryone, onJustLeave, onCancel }) {
-  const others = participantCount === 1 ? "1 other person" : `${participantCount} other people`;
+function LeavePrompt({ participantCount, roomId, onEndForEveryone, onJustLeave, onCancel }) {
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const others = participantCount === 0 ? "No one else is here."
+    : participantCount === 1 ? "1 other person is still here." : `${participantCount} other people are still here.`;
   const button = {
-    width: "100%", minHeight: "44px", padding: "12px",
-    borderRadius: "8px", cursor: "pointer", fontFamily: "inherit",
-    fontWeight: 600, fontSize: "0.9rem", marginBottom: "10px",
+    width: "100%", minHeight: "48px", padding: "12px",
+    borderRadius: "10px", cursor: "pointer", fontFamily: "inherit",
+    fontWeight: 600, fontSize: "0.95rem", marginBottom: "10px",
   };
+  const note = { color:"var(--text-3)",fontSize:"0.8rem",lineHeight:1.5,margin:"-4px 0 14px" };
 
   return (
     <div
       onClick={(e) => e.target === e.currentTarget && onCancel()}
+      onKeyDown={(e) => { if (e.key === "Escape") onCancel(); }}
       style={{ position:"fixed",inset:0,background:"var(--scrim)",display:"flex",
         alignItems:"center",justifyContent:"center",zIndex:600,padding:"clamp(12px, 3vw, 16px)" }}
     >
-      <div style={{ background:"var(--surface-1)",border:"1px solid var(--border)",
-        borderRadius:"14px",padding:"clamp(20px, 5vw, 26px)",width:"100%",
-        maxWidth:"min(380px, 92vw)",boxShadow:"var(--shadow-modal)" }}>
-        <div style={{ fontWeight:700,fontSize:"clamp(0.95rem, 3vw, 1.1rem)",
-          color:"var(--text-1)",marginBottom:"6px" }}>Leave this meeting?</div>
-        <p style={{ color:"var(--text-2)",fontSize:"0.85rem",lineHeight:1.5,margin:"0 0 18px" }}>
-          You are the host, and {others} {participantCount === 1 ? "is" : "are"} still here.
-        </p>
+      <div role="dialog" aria-modal="true" aria-labelledby="leave-title"
+        style={{ background:"var(--surface-1)",border:"1px solid var(--border)",
+        borderRadius:"16px",padding:"clamp(20px, 5vw, 26px)",width:"100%",
+        maxWidth:"min(400px, 92vw)",boxShadow:"var(--shadow-modal)" }}>
+        {!confirmEnd ? <>
+          <div id="leave-title" style={{ fontFamily:"var(--font-display)",fontWeight:600,fontSize:"1.15rem",
+            color:"var(--text-1)",marginBottom:"6px" }}>Leave this meeting?</div>
+          <p style={{ color:"var(--text-2)",fontSize:"0.88rem",lineHeight:1.5,margin:"0 0 18px" }}>
+            You are the host. {others}
+          </p>
 
-        <button
-          className="icon-btn"
-          onClick={onEndForEveryone}
-          style={{ ...button, background:"var(--danger)",border:"1px solid var(--danger)",
-            color:"var(--on-accent)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = "var(--danger-hover)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = "var(--danger)"; }}
-        >
-          <PhoneOff size={16} /> End for everyone
-        </button>
-        <p style={{ color:"var(--text-3)",fontSize:"0.76rem",lineHeight:1.5,margin:"-4px 0 14px" }}>
-          Removes everyone and closes the room. The code stops working.
-        </p>
+          <button
+            className="icon-btn"
+            autoFocus
+            onClick={() => setConfirmEnd(true)}
+            style={{ ...button, background:"var(--danger)",border:"1px solid var(--danger)",color:"var(--on-accent)" }}
+          >
+            <PhoneOff size={16} /> Turn off the room for everyone
+          </button>
+          <p style={note}>Everyone is removed and the room closes. Its code, link and QR code stop working.</p>
 
-        <button
-          className="icon-btn"
-          onClick={onJustLeave}
-          style={{ ...button, background:"var(--surface-2)",
-            border:"1px solid var(--border-strong)",color:"var(--text-1)" }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = "var(--surface-3)"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = "var(--surface-2)"; }}
-        >
-          <LogOut size={16} /> Just leave
-        </button>
-        <p style={{ color:"var(--text-3)",fontSize:"0.76rem",lineHeight:1.5,margin:"-4px 0 14px" }}>
-          The meeting carries on without you and someone else becomes host.
-        </p>
+          <button
+            className="icon-btn"
+            onClick={onJustLeave}
+            style={{ ...button, background:"var(--surface-2)",border:"1px solid var(--border-strong)",color:"var(--text-1)" }}
+          >
+            <LogOut size={16} /> Just leave
+          </button>
+          <p style={note}>
+            {participantCount > 0 ? "The others stay in the room. " : ""}The room stays open and code <strong style={{ color:"var(--text-1)",letterSpacing:"0.06em" }}>{roomId}</strong>, its
+            link and QR code keep working. You can rejoin from your dashboard.
+          </p>
 
-        <button
-          onClick={onCancel}
-          style={{ ...button, marginBottom:0,background:"transparent",border:"none",
-            color:"var(--text-2)",fontWeight:500 }}
-        >
-          Stay in the meeting
-        </button>
+          <button onClick={onCancel}
+            style={{ ...button, marginBottom:0,background:"transparent",border:"none",color:"var(--text-2)",fontWeight:500 }}>
+            Stay in the meeting
+          </button>
+        </> : <>
+          <div id="leave-title" style={{ fontFamily:"var(--font-display)",fontWeight:600,fontSize:"1.15rem",
+            color:"var(--text-1)",marginBottom:"6px" }}>Turn off the room for everyone?</div>
+          <p style={{ color:"var(--text-2)",fontSize:"0.88rem",lineHeight:1.5,margin:"0 0 18px" }}>
+            {participantCount > 0 ? `${participantCount === 1 ? "1 other person" : `${participantCount} other people`} will be removed. ` : ""}Room <strong style={{ color:"var(--text-1)",letterSpacing:"0.06em" }}>{roomId}</strong> closes
+            for good and its code, link and QR code stop working. This cannot be undone.
+          </p>
+          <button
+            className="icon-btn"
+            autoFocus
+            onClick={onEndForEveryone}
+            style={{ ...button, background:"var(--danger)",border:"1px solid var(--danger)",color:"var(--on-accent)" }}
+          >
+            <PhoneOff size={16} /> Yes, turn it off
+          </button>
+          <button onClick={() => setConfirmEnd(false)}
+            style={{ ...button, marginBottom:0,background:"var(--surface-2)",border:"1px solid var(--border-strong)",color:"var(--text-1)" }}>
+            No, go back
+          </button>
+        </>}
       </div>
     </div>
+  );
+}
+
+/**
+ * Time left before the room closes itself. The server sends how many
+ * milliseconds remain (`endsInMs`), so a wrong clock on this device does
+ * not matter. Turns amber in the last 5 minutes and warns once.
+ */
+function TimeLeft({ endsInMs, receivedAt, onWarn }) {
+  const [now, setNow] = useState(() => Date.now());
+  const deadline = typeof endsInMs === "number" && receivedAt ? receivedAt + endsInMs : null;
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = deadline === null ? null : Math.max(0, deadline - now);
+  const warned = React.useRef(false);
+  React.useEffect(() => {
+    if (left !== null && left <= 5 * 60 * 1000 && left > 0 && !warned.current) {
+      warned.current = true;
+      onWarn("This room closes in 5 minutes. Each room stays open for one hour.");
+    }
+  }, [left, onWarn]);
+  if (left === null) return null;
+  const secs = Math.ceil(left / 1000);
+  const m = Math.floor(secs / 60), sec = secs % 60;
+  const low = left <= 5 * 60 * 1000;
+  return (
+    <span className={`room-timer ${low ? "room-timer-low" : ""}`} title="Each room closes after one hour"
+      aria-label={`${m} minutes ${sec} seconds left`}>
+      {m}:{String(sec).padStart(2, "0")}<span className="room-timer-word"> left</span>
+    </span>
   );
 }
 
@@ -161,7 +211,7 @@ function RoomCall({ initialMedia }) {
     // A participant leaving affects nobody else, so it needs no
     // confirmation. The host has a second option that does, so they are
     // asked which one they meant.
-    if (isAdmin && peerList.length > 0) {
+    if (isAdmin) {
       setShowLeavePrompt(true);
       return;
     }
@@ -199,11 +249,14 @@ function RoomCall({ initialMedia }) {
       justifyContent:"center",background:"var(--bg)",gap:"16px",padding:"24px",textAlign:"center" }}>
       <PhoneOff size={48} style={{ color:"var(--text-2)" }} />
       <h2 style={{ color:"var(--text-1)" }}>
-        {isAdmin ? "You ended this meeting" : "The host ended this meeting"}
+        {roomEnded === "time-limit" ? "This meeting reached its 1-hour limit"
+          : roomEnded === "admin-removed" ? "An administrator removed you from this meeting"
+          : roomEnded === "admin-ended" ? "An administrator ended this meeting"
+          : isAdmin ? "You ended this meeting" : "The host ended this meeting"}
       </h2>
       <p style={{ color:"var(--text-2)",maxWidth:"400px" }}>
         Room <strong style={{ color:"var(--text-1)",letterSpacing:"0.1em" }}>{roomId}</strong> is
-        closed and its code no longer works. Starting a new meeting gives you a new code.
+        closed and its code no longer works. {roomEnded === "time-limit" ? "Each room stays open for one hour. " : ""}Starting a new meeting gives you a new code.
       </p>
       <button className="icon-btn" onClick={() => navigate("/dashboard")} style={{ marginTop:"8px",padding:"12px 28px",
         background:"var(--accent)",border:"none",
@@ -241,7 +294,7 @@ function RoomCall({ initialMedia }) {
   }
 
   return (
-    <div style={{ height:"100vh",display:"flex",flexDirection:"column",background:"var(--bg)",overflow:"hidden" }}>
+    <div style={{ height:"100vh",display:"flex",flexDirection:"column",background:"var(--bg-stage)",overflow:"hidden" }}>
       {!isConnected && (
         <div style={{ position:"fixed",top:16,left:"50%",transform:"translateX(-50%)",
           background:"var(--warn-soft)",color:"var(--warn-text)",padding:"6px 16px",borderRadius:"20px",
@@ -250,47 +303,27 @@ function RoomCall({ initialMedia }) {
       )}
 
       {/* Header */}
-      <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",
-        padding:"clamp(10px, 3vw, 14px) clamp(12px, 4vw, 24px)",borderBottom:"1px solid var(--border)",
-        background:"var(--surface-1)",
-        flexShrink:0,flexWrap:"wrap",gap:"clamp(8px, 2vw, 12px)" }}>
-        <div style={{ display:"flex",alignItems:"center",gap:"clamp(6px, 2vw, 10px)",minWidth:0 }}>
-          <span style={{ fontWeight:800,
-            fontSize:"clamp(0.95rem, 3vw, 1.2rem)",
-            color:"var(--text-1)" }}>{features.state.title || "Oguz Meeting"}</span>
-          {isAdmin && (
-            <span style={{ background:"var(--warn-soft)",border:"1px solid var(--warn-border)",
-              borderRadius:"6px",padding:"clamp(2px, 1vw, 3px) clamp(6px, 1vw, 10px)",color:"var(--warn-text)",
-              fontSize:"clamp(0.6rem, 1.5vw, 0.72rem)",
-              fontWeight:700,letterSpacing:"0.05em",whiteSpace:"nowrap" }}>
-              ADMIN
-            </span>
-          )}
+      <header className="room-header">
+        <div className="room-header-left">
+          <h1>{features.state.title || "Oguz Meeting"}</h1>
+          <TimeLeft endsInMs={features.state.endsInMs} receivedAt={features.state.receivedAt} onWarn={features.setNotice} />
+          {isAdmin && <span className="room-badge room-badge-host">Host</span>}
         </div>
-        <div style={{ display:"flex",alignItems:"center",gap:"clamp(6px, 2vw, 12px)",flexWrap:"wrap" }}>
+        <div className="room-header-right">
           {selectedChannelId && (() => {
             const ch = channels.find(c => c.id === selectedChannelId);
             return ch ? (
-              <div onClick={() => setShowInterpretation(true)} style={{
-                display:"flex",alignItems:"center",gap:"clamp(4px, 1vw, 6px)",cursor:"pointer",
-                background:"var(--success-soft)",border:"1px solid var(--success-border)",
-                borderRadius:"6px",padding:"clamp(3px, 1vw, 4px) clamp(6px, 1vw, 10px)",
-                fontSize:"clamp(0.65rem, 1.5vw, 0.78rem)",
-              }}>
-                <span style={{ width:6,height:6,borderRadius:"50%",background:"var(--success)",display:"inline-block" }} />
-                <span style={{ color:"var(--success-text)",fontWeight:600,whiteSpace:"nowrap" }}>
-                  {ch.name}
-                </span>
-              </div>
+              <button className="room-badge room-badge-live" onClick={() => setShowInterpretation(true)}>
+                <span className="room-dot" aria-hidden="true" /> {ch.name}
+              </button>
             ) : null;
           })()}
-
-          <span style={{ color:"var(--text-2)",fontSize:"clamp(0.7rem, 1.5vw, 0.82rem)",padding:"clamp(2px, 1vw, 4px) clamp(6px, 1vw, 10px)",
-            background:"var(--surface-2)",borderRadius:"6px",
-            border:"1px solid var(--border)",whiteSpace:"nowrap" }}>{roomId}</span>
+          <button className="room-invite icon-btn" onClick={() => setShowInvite(true)}>
+            <Link2 size={15} /> Invite link
+          </button>
           <ThemeToggle inline />
         </div>
-      </div>
+      </header>
 
       <MeetingTools features={features} isAdmin={isAdmin} myId={mySocketId} layout={layout} setLayout={setLayout}
         pinned={pinned} setPinned={setPinned} background={background} changeBackground={changeBackground}
@@ -323,6 +356,7 @@ function RoomCall({ initialMedia }) {
       {showLeavePrompt && (
         <LeavePrompt
           participantCount={peerList.length}
+          roomId={roomId}
           onEndForEveryone={handleEndForEveryone}
           onJustLeave={handleJustLeave}
           onCancel={() => setShowLeavePrompt(false)}

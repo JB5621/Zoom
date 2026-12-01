@@ -4,25 +4,22 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#060718" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F6F7F9" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" />
     <title>Oguz Meeting</title>
     <script>
       // Resolve the theme before first paint. Without this the page renders
-      // in the default (dark) theme for a frame and then flips, which is
-      // very visible for someone who has chosen light.
+      // in the default (light) theme for a frame and then flips, which is
+      // very visible for someone who has chosen dark.
       (function () {
         try {
           var stored = localStorage.getItem("oguzmeeting_theme") || localStorage.getItem("zoomclone_theme");
           var choice = stored === "light" || stored === "dark" ? stored : null;
           if (choice) document.documentElement.setAttribute("data-theme", choice);
-          var light = choice
-            ? choice === "light"
-            : window.matchMedia("(prefers-color-scheme: light)").matches;
-          var bg = light ? "#e1e2f2" : "#060718";
+          var bg = choice === "dark" ? "#0F1114" : "#F6F7F9";
           document.documentElement.style.background = bg;
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.setAttribute("content", bg);

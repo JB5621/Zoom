@@ -1,23 +1,23 @@
 // ============================================================
 // useTheme.js — light/dark selection.
 //
-// Three states, not two: "system" (the default) follows the OS and keeps
-// following it when the OS flips, while "light"/"dark" pin the choice.
+// Light is the default look. "system" is still accepted and follows the
+// OS, while "light"/"dark" pin the choice.
 // The CSS does the actual work — see the data-theme blocks in index.css.
 // ============================================================
 import { useCallback, useEffect, useState } from "react";
 
 const KEY = "oguzmeeting_theme";
 const LEGACY_KEY = "zoomclone_theme";
-const THEME_COLOR = { light: "#e1e2f2", dark: "#060718" };
+const THEME_COLOR = { light: "#F6F7F9", dark: "#0F1114" };
 
 function readStored() {
   // Private mode and blocked site-data both make this throw.
   try {
     const v = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
-    return v === "light" || v === "dark" ? v : "system";
+    return v === "light" || v === "dark" ? v : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
@@ -67,7 +67,7 @@ export function useTheme() {
   useEffect(() => {
     applyTheme(choice);
     try {
-      if (choice === "system") localStorage.removeItem(KEY);
+      if (choice === "light") localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, choice);
       localStorage.removeItem(LEGACY_KEY);
     } catch {

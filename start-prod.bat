@@ -3,8 +3,8 @@ REM Quick production server startup script for Windows
 
 setlocal enabledelayedexpansion
 
-REM Set port (default 5000)
-if "%PORT%"=="" set PORT=5000
+REM Set port (default 5001)
+if "%PORT%"=="" set PORT=5001
 
 set NODE_ENV=production
 if "%HTTPS%"=="" set HTTPS=true

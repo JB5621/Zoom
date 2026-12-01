@@ -71,7 +71,7 @@ echo 🚀 Production Deployment Ready!
 echo.
 echo 📝 Next steps:
 echo   1. Set environment variables:
-echo      set PORT=5000
+echo      set PORT=5001
 echo      set NODE_ENV=production
 echo.
 echo   2. Start server:
@@ -80,7 +80,7 @@ echo      npm install --production
 echo      node server.js
 echo.
 echo ✅ Server will serve:
-echo    - Frontend at https://localhost:5000/
-echo    - API at https://localhost:5000/api/*
-echo    - Socket.io at https://localhost:5000/socket.io
+echo    - Frontend at https://localhost:5001/
+echo    - API at https://localhost:5001/api/*
+echo    - Socket.io at https://localhost:5001/socket.io
 echo.

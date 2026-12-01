@@ -7,7 +7,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { io } = require('../../client/node_modules/socket.io-client');
 
-test('admin authorization, room creation approval, automatic joining and deletion', async () => {
+test('admin authorization, instant room creation, automatic joining and deletion', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'meeting-admin-'));
   const serverPath = path.resolve(__dirname, '../server.js');
   const sfuPath = path.resolve(__dirname, '../sfu.js');
@@ -42,24 +42,20 @@ test('admin authorization, room creation approval, automatic joining and deletio
     assert.equal((await api('/rooms', 'POST', {})).status, 401);
     await api(`/admin/users/${guest.id}`, 'PATCH', { canCreateRooms: false }, admin);
     assert.equal((await api('/rooms', 'POST', {}, guest.token)).status, 403);
-    assert.equal((await api('/health')).roomCreationApproval, true);
-    const request = await api('/room-requests', 'POST', { password: 'room-secret' }, host.token);
-    assert.equal(request.status, 202); assert.equal(request.state, 'pending'); assert.equal(request.roomId, undefined);
-    assert.equal((await api('/admin/state', 'GET', null, admin)).rooms.length, 0);
-    const queued = (await api('/admin/state', 'GET', null, admin)).creationRequests;
-    assert.equal(queued.length, 1); assert.equal(queued[0].user.id, host.id); assert.equal(queued[0].passwordHash, undefined);
-    assert.equal((await api('/rooms', 'POST', {}, host.token)).requestId, request.requestId);
-    assert.equal((await api(`/room-requests/${request.requestId}`, 'GET', null, guest.token)).status, 404);
-    assert.equal((await api(`/admin/room-requests/${request.requestId}/decision`, 'POST', { approve: true }, host.token)).status, 401);
-    assert.equal((await api(`/admin/room-requests/${request.requestId}/decision`, 'POST', { approve: true }, admin)).status, 200);
-    assert.equal((await api(`/admin/room-requests/${request.requestId}/decision`, 'POST', { approve: true }, admin)).status, 409);
-    const room = await api(`/room-requests/${request.requestId}`, 'GET', null, host.token);
-    assert.equal(room.state, 'approved'); assert.ok(room.roomId); assert.ok(room.pass); assert.equal(room.hasPassword, true);
+    assert.equal((await api('/health')).roomCreationApproval, false); assert.equal((await api('/health')).instantRooms, true);
+    // Rooms are created straight away; no administrator decision is needed.
+    const room = await api('/room-requests', 'POST', { password: 'room-secret' }, host.token);
+    assert.equal(room.status, 201); assert.equal(room.state, 'approved');
+    assert.ok(room.roomId); assert.ok(room.pass); assert.equal(room.hasPassword, true);
+    assert.equal((await api('/admin/state', 'GET', null, admin)).creationRequests.length, 0);
+    assert.equal((await api(`/room-requests/${room.requestId}`, 'GET', null, guest.token)).status, 404);
+    assert.equal((await api(`/room-requests/${room.requestId}`, 'GET', null, host.token)).roomId, room.roomId);
+    assert.equal((await api(`/admin/room-requests/${room.requestId}/decision`, 'POST', { approve: true }, admin)).status, 409);
+    // One open room per person: a second one is refused and points at the first.
+    const second = await api('/room-requests', 'POST', {}, host.token);
+    assert.equal(second.status, 409); assert.equal(second.code, 'room-limit'); assert.equal(second.roomId, room.roomId);
     assert.equal((await api(`/rooms/${room.roomId}/verify`, 'POST', { password: 'wrong' })).status, 401);
     assert.equal((await api(`/rooms/${room.roomId}/verify`, 'POST', { password: 'room-secret' })).status, 200);
-    const noRequest = await api('/rooms', 'POST', {}, host.token);
-    assert.equal((await api(`/admin/room-requests/${noRequest.requestId}/decision`, 'POST', { approve: false }, admin)).status, 200);
-    assert.equal((await api(`/room-requests/${noRequest.requestId}`, 'GET', null, host.token)).state, 'rejected');
     assert.equal((await api('/admin/state', 'GET', null, admin)).rooms.length, 1);
     const socket = io(base, { auth: { token: guest.token }, rejectUnauthorized: false, transports: ['websocket'] }); sockets.push(socket);
     await event(socket, 'connect');
@@ -142,11 +138,9 @@ test('admin authorization, room creation approval, automatic joining and deletio
     const returned = event(childSocket, 'breakout-move'); await ack(visitorSocket, 'breakouts-close'); assert.equal((await returned).roomId, adminRoom.roomId);
     assert.equal((await api(`/rooms/${childRoom}`)).status, 404);
     const removeLate = event(interpreterSocket, 'room-ended'); await ack(visitorSocket, 'host-remove', { socketId: interpreterSocket.id }); await removeLate;
-    // Scheduling is approved through the existing room-creation policy.
-    const scheduled = await api('/room-requests', 'POST', { title: 'Weekly planning', scheduledAt: '2027-01-05T10:00:00Z', duration: 45, recurring: true, description: 'Team sync' }, host.token);
-    assert.equal(scheduled.status, 202);
-    await api(`/admin/room-requests/${scheduled.requestId}/decision`, 'POST', { approve: true }, admin);
-    const scheduledResult = await api(`/room-requests/${scheduled.requestId}`, 'GET', null, host.token); assert.ok(scheduledResult.meetingId);
+    // Scheduling follows the same policy: created at once, no approval.
+    const scheduledResult = await api('/room-requests', 'POST', { title: 'Weekly planning', scheduledAt: '2027-01-05T10:00:00Z', duration: 45, recurring: true, description: 'Team sync' }, host.token);
+    assert.equal(scheduledResult.status, 201); assert.ok(scheduledResult.meetingId); assert.equal(scheduledResult.roomId, null);
     const scheduleList = await api('/meetings', 'GET', null, host.token); assert.equal(scheduleList.meetings.length, 1);
     const scheduleId = scheduledResult.meetingId;
     assert.equal((await api(`/meetings/${scheduleId}/join`, 'POST', {}, visitor.token)).status, 409);

@@ -1,0 +1,84 @@
+/* Dashboard — sidebar + main column. Collapses to one column on phones. */
+.dash { min-height:100vh; display:flex; background:var(--bg); color:var(--text-1) }
+
+.dash-side { flex:0 0 240px; box-sizing:border-box; padding:28px 18px; background:var(--surface-1); border-right:1px solid var(--border); display:flex; flex-direction:column; gap:28px; position:sticky; top:0; height:100vh }
+.dash-brand { display:flex; align-items:center; gap:10px; padding:0 8px; font-family:var(--font-display); font-weight:700; font-size:19px; letter-spacing:-0.01em }
+.dash-nav { display:flex; flex-direction:column; gap:4px }
+.dash-nav a { display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:var(--radius); color:var(--text-2); text-decoration:none; font-size:14px; font-weight:500 }
+.dash-nav a:hover { background:var(--surface-2); color:var(--text-1) }
+.dash-nav a[aria-current="page"] { background:var(--accent-soft); color:var(--text-1); font-weight:600 }
+.dash-nav a[aria-current="page"] svg { color:var(--accent) }
+.dash-account { margin-top:auto; padding:16px; border-radius:var(--radius-lg); background:var(--surface-2); border:1px solid var(--border); display:flex; flex-direction:column; gap:4px; min-width:0 }
+.dash-account-name { font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.dash-account-email { font-size:12px; color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.dash-account-actions { display:flex; gap:8px; margin-top:10px; align-items:center }
+.dash-logout { flex:1; height:40px; border-radius:var(--radius); border:1px solid var(--border-strong); background:var(--surface-1); color:var(--text-1); font-weight:600; font-size:13px; cursor:pointer }
+.dash-logout:hover { background:var(--surface-3) }
+
+.dash-main { flex:1; min-width:0; box-sizing:border-box; padding:32px clamp(20px, 4vw, 48px); display:flex; flex-direction:column; gap:28px; max-width:1240px }
+.dash-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px }
+.dash-header > div { display:flex; flex-direction:column; gap:4px }
+.dash-date { font-size:13px; color:var(--text-3) }
+.dash-header h1 { margin:0; font-family:var(--font-display); font-size:30px; font-weight:600; letter-spacing:-0.02em }
+.dash-avatar { width:42px; height:42px; border-radius:50%; background:var(--info-soft); color:var(--text-1); font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:center }
+
+.dash-actions { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px }
+.dash-action { min-height:150px; box-sizing:border-box; padding:20px; border-radius:var(--radius-xl); background:var(--surface-1); border:1px solid var(--border); color:var(--text-1); text-decoration:none; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:16px; text-align:left; cursor:pointer; font:inherit }
+.dash-action:hover { border-color:var(--border-strong); box-shadow:var(--shadow-sm) }
+.dash-action:disabled { cursor:wait }
+.dash-action-primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent) }
+.dash-action-primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover) }
+.dash-action-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.18) }
+.dash-action-icon.tint-accent { background:var(--accent-soft); color:var(--accent-text) }
+.dash-action-icon.tint-blue { background:var(--info-soft); color:var(--info-text) }
+.dash-action-icon.tint-amber { background:var(--warn-soft); color:var(--warn-text) }
+.dash-action-text { display:flex; flex-direction:column; gap:2px }
+.dash-action-text strong { font-size:17px; font-weight:600 }
+.dash-action-text span { font-size:13px; color:var(--text-3) }
+.dash-action-primary .dash-action-text span { color:inherit; opacity:0.85 }
+
+
+.dash-columns { display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start }
+.dash-card { box-sizing:border-box; min-width:0; padding:22px; border-radius:var(--radius-xl); background:var(--surface-1); border:1px solid var(--border) }
+.dash-card-wide { flex:2 1 420px }
+.dash-card-side { flex:1 1 300px; scroll-margin-top:24px }
+.dash-card h2 { margin:0 0 16px; font-family:var(--font-display); font-size:18px; font-weight:600 }
+.dash-hint { color:var(--text-3); font-size:13px; margin:10px 0 0; line-height:1.5 }
+.dash-elsewhere { display:block; margin-top:10px; padding:10px 14px; background:var(--surface-2); border:1px solid var(--border-strong); border-radius:var(--radius); color:var(--text-1); font-weight:600; font-size:13px; text-align:center; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+
+@media (max-width: 860px) {
+  .dash { flex-direction:column }
+  .dash-side { position:static; height:auto; flex:none; flex-direction:row; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 16px; border-right:0; border-bottom:1px solid var(--border) }
+  .dash-nav { flex-direction:row; gap:2px; order:3; width:100%; overflow-x:auto }
+  .dash-nav a { padding:9px 12px; white-space:nowrap }
+  .dash-account { margin:0 0 0 auto; padding:0; background:none; border:0; flex-direction:row; align-items:center }
+  .dash-account-name, .dash-account-email { display:none }
+  .dash-account-actions { margin:0 }
+  .dash-main { padding:20px 16px 32px; gap:20px }
+  .dash-header h1 { font-size:24px }
+  .dash-actions { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px }
+  .dash-action { min-height:120px; padding:16px }
+}
+
+.dash-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px 12px 16px; border-radius:var(--radius-lg); background:var(--danger-soft); border:1px solid var(--danger-border); color:var(--danger-text); font-size:14px; line-height:1.45 }
+
+/* Your own room, still open after you left it */
+.dash-myroom { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:16px 18px; border-radius:var(--radius-xl); background:var(--accent-soft); border:1px solid var(--accent-border) }
+.dash-myroom-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft-hover); flex:none }
+.dash-myroom-text { flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:3px }
+.dash-myroom-text strong { font-size:15px; font-weight:600; letter-spacing:0.01em }
+.dash-myroom-text span { font-size:13px; color:var(--text-2) }
+.dash-myroom-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.dash-myroom-ask { font-size:14px; font-weight:600; color:var(--danger-text); margin-right:4px }
+.dash-btn-primary, .dash-btn-danger, .dash-btn-plain { height:42px; padding:0 16px; border-radius:var(--radius); font:inherit; font-size:14px; font-weight:600; cursor:pointer; border:1px solid transparent }
+.dash-btn-primary { background:var(--accent); color:var(--on-accent) }
+.dash-btn-primary:hover { background:var(--accent-hover) }
+.dash-btn-danger { background:var(--danger); color:var(--on-accent) }
+.dash-btn-danger:hover:not(:disabled) { background:var(--danger-hover) }
+.dash-btn-plain { background:var(--surface-1); color:var(--text-1); border-color:var(--border-strong) }
+.dash-btn-danger:disabled, .dash-btn-plain:disabled { opacity:.6; cursor:wait }
+@media (max-width: 860px) {
+  .dash-myroom-actions { width:100% }
+  .dash-myroom-actions .dash-btn-primary, .dash-myroom-actions .dash-btn-danger, .dash-myroom-actions .dash-btn-plain { flex:1 }
+  .dash-myroom-ask { width:100% }
+}

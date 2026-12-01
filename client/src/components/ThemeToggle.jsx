@@ -31,6 +31,7 @@ export default function ThemeToggle({ inline = false }) {
 
   return (
     <button
+      className="theme-toggle"
       onClick={toggle}
       title={`Switch to ${goingTo} theme`}
       aria-label={`Switch to ${goingTo} theme`}

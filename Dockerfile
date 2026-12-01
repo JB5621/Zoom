@@ -28,7 +28,7 @@ COPY server ./
 COPY --from=builder /app/client/dist /app/client/dist
 
 ENV NODE_ENV=production
-ENV PORT=5000
+ENV PORT=5001
 
 # A narrower media range than the default, because each published port costs
 # a userland proxy process under Docker's default networking. For anything
@@ -36,7 +36,7 @@ ENV PORT=5000
 ENV MEDIASOUP_MIN_PORT=40000
 ENV MEDIASOUP_MAX_PORT=40199
 
-EXPOSE 5000
+EXPOSE 5001
 EXPOSE 40000-40199/udp
 EXPOSE 40000-40199/tcp
 

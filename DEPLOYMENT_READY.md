@@ -36,10 +36,10 @@
 ```bash
 cd server
 npm install --production
-PORT=5000 node server.js
+PORT=5001 node server.js
 ```
 
-Visit: **https://localhost:5000**
+Visit: **https://localhost:5001**
 
 ### For Cloud Deployment
 1. Read: [QUICKSTART.md](./QUICKSTART.md)
@@ -156,7 +156,7 @@ cd oguz-meeting
 ### Docker
 ```bash
 docker build -t oguz-meeting .
-docker run -p 5000:5000 oguz-meeting
+docker run -p 5001:5001 oguz-meeting
 ```
 
 ### Render
@@ -171,7 +171,7 @@ docker run -p 5000:5000 oguz-meeting
 
 ```env
 # server/.env or platform environment
-PORT=5000              # Server port (default: 5000)
+PORT=5001              # Server port (default: 5001)
 NODE_ENV=production    # Set to 'production'
 ```
 
@@ -181,16 +181,16 @@ NODE_ENV=production    # Set to 'production'
 
 ```bash
 # Health check
-curl https://localhost:5000/
+curl https://localhost:5001/
 
 # Create room
-curl -X POST https://localhost:5000/api/rooms
+curl -X POST https://localhost:5001/api/rooms
 
 # Check room
-curl https://localhost:5000/api/rooms/ABC12345
+curl https://localhost:5001/api/rooms/ABC12345
 
 # WebSocket test
-wscat -c wss://localhost:5000/socket.io/?EIO=4&transport=websocket
+wscat -c wss://localhost:5001/socket.io/?EIO=4&transport=websocket
 ```
 
 ---

@@ -16,7 +16,7 @@ npm install --production
 node server.js
 ```
 
-Visit: **https://localhost:5000**
+Visit: **https://localhost:5001**
 
 ## Option 2: Using Start Scripts
 
@@ -38,10 +38,10 @@ start-prod.bat
 docker build -t oguz-meeting .
 
 # Run container
-docker run -p 5000:5000 oguz-meeting
+docker run -p 5001:5001 oguz-meeting
 ```
 
-Visit: **https://localhost:5000**
+Visit: **https://localhost:5001**
 
 ## Option 4: Deploy to Heroku
 
@@ -76,13 +76,13 @@ heroku logs --tail
 ./check-deploy.sh    # or check-deploy.bat on Windows
 
 # Or manually test
-curl https://localhost:5000/api/rooms -X POST
+curl https://localhost:5001/api/rooms -X POST
 ```
 
 ## Environment Variables
 
 ```env
-PORT=5000              # Server port
+PORT=5001              # Server port
 NODE_ENV=production    # Set to production
 ```
 
@@ -123,5 +123,5 @@ For complete documentation, see:
 **Ready to ship?** 🚀
 
 ```bash
-PORT=5000 node server/server.js
+PORT=5001 node server/server.js
 ```

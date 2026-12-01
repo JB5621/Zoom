@@ -9,7 +9,7 @@ This is a full-stack WebRTC video conferencing application with built-in languag
 ## Prerequisites
 - Node.js 16+ 
 - npm or yarn
-- Port 5000 available (or configured via PORT env var)
+- Port 5001 available (or configured via PORT env var)
 
 ## Local Development
 
@@ -32,7 +32,7 @@ npm install
 cd server
 npm run dev
 ```
-Server will run on `https://localhost:5000`
+Server will run on `https://localhost:5001`
 
 **Terminal 2 - Frontend:**
 ```bash
@@ -60,7 +60,7 @@ npm install --production
 ### 3. Start Production Server
 ```bash
 cd server
-PORT=5000 node server.js
+PORT=5001 node server.js
 ```
 
 The application will:
@@ -74,7 +74,7 @@ The application will:
 Create a `.env` file in the server directory:
 
 ```
-PORT=5000                    # Server port (default: 5000)
+PORT=5001                    # Server port (default: 5001)
 NODE_ENV=production          # Set to 'production'
 ```
 
@@ -99,7 +99,7 @@ WORKDIR /app/server
 RUN npm ci --only=production
 
 # Expose port
-EXPOSE 5000
+EXPOSE 5001
 
 # Start server
 CMD ["node", "server.js"]
@@ -108,7 +108,7 @@ CMD ["node", "server.js"]
 Build and run:
 ```bash
 docker build -t oguz-meeting .
-docker run -p 5000:5000 oguz-meeting
+docker run -p 5001:5001 oguz-meeting
 ```
 
 ## Cloud Deployment
@@ -164,7 +164,7 @@ heroku logs --tail
 ## Troubleshooting
 
 ### "Room not found" error
-- Check that server is running on port 5000
+- Check that server is running on port 5001
 - Verify CORS settings if frontend is on different domain
 
 ### "Socket connection failed"

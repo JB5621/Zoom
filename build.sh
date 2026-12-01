@@ -17,7 +17,7 @@ cd ..
 echo "✅ Build complete!"
 echo ""
 echo "📝 To start the production server, run:"
-echo "   cd server && PORT=5000 node server.js"
+echo "   cd server && PORT=5001 node server.js"
 echo ""
 echo "📝 Or with a custom port:"
 echo "   cd server && PORT=3000 node server.js"

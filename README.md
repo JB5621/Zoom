@@ -87,7 +87,7 @@ cd server
 npm run dev       # with hot-reload (nodemon)
 ```
 
-Server runs on: **https://localhost:5000** and serves the JSON-backed auth API at `/api/auth/*`
+Server runs on: **https://localhost:5001** and serves the JSON-backed auth API at `/api/auth/*`
 
 ### Step 4 — Start the React App
 
@@ -108,9 +108,9 @@ From the workspace root, run:
 npm start
 ```
 
-That launches the backend on `https://localhost:5000` and the Vite client on `https://localhost:5173`.
+That launches the backend on `https://localhost:5001` and the Vite client on `https://localhost:5173`.
 
-If port `5000` or `5173` is already in use, the launcher reuses the existing process instead of failing.
+If port `5001` or `5173` is already in use, the launcher reuses the existing process instead of failing.
 
 ---
 
@@ -126,7 +126,7 @@ cd client && npm install && npm run build
 
 # Start production server
 cd ../server && npm install --production
-PORT=5000 node server.js
+PORT=5001 node server.js
 ```
 
 Server will:
@@ -153,7 +153,7 @@ Server will:
 Browser A ──┐                    ┌── Browser B
             │   WebSocket (SDP)  │
             ├── Socket.io Server ─┤
-            │   (Node.js :5000)  │
+            │   (Node.js :5001)  │
             │                    │
             └──── WebRTC P2P ────┘
                   (direct video/audio)
@@ -209,7 +209,7 @@ Open `https://localhost:5173` in one or more browser windows.
 
 Create `server/.env`:
 ```env
-PORT=5000
+PORT=5001
 ```
 
 ---

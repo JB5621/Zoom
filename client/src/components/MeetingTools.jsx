@@ -35,7 +35,7 @@ export default function MeetingTools({ features: f, isAdmin, myId, layout, setLa
       {isAdmin && <button className="icon-btn" onClick={() => setPanel('host')}><Shield size={16} /> Host controls</button>}
     </div>
     {f.notice && <div className="meeting-notice" role="alert">{f.notice}<button className="icon-btn" onClick={() => f.setNotice('')}><X size={14} /> Dismiss</button></div>}
-    {panel && <aside className="meeting-panel" aria-label="Meeting options"><header><h2>{{people:'Participants',reactions:'Reactions',captions:'Live captions',background:'Background effects',breakouts:'Breakout rooms',host:'Host controls'}[panel]}</h2><button aria-label="Close panel" onClick={() => setPanel(null)}>✕</button></header>
+    {panel && <aside className="meeting-panel" aria-label="Meeting options"><header><h2>{{people:'Participants',reactions:'Reactions',captions:'Live captions',background:'Background effects',breakouts:'Breakout rooms',host:'Host controls'}[panel]}</h2><button aria-label="Close panel" onClick={() => setPanel(null)} style={{width:36,height:36,minHeight:0,padding:0,border:0,background:'transparent'}}><X size={18} /></button></header>
       {panel === 'people' && <><label>Search participants<input value={search} onChange={e => setSearch(e.target.value)} /></label>
         {f.state.participants.filter(p => String(p.userName).toLowerCase().includes(search.toLowerCase())).map(p => <div key={p.socketId} className="participant-row">
           <strong>{p.handRaised ? '✋ ' : ''}{p.userName}{p.socketId === myId ? ' (You)' : ''}</strong><br /><small>{p.isMuted ? 'Muted' : 'Microphone on'} · {p.role}</small>

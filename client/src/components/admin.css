@@ -1,8 +1,203 @@
-.admin-page{min-height:100vh;background:var(--bg);color:var(--text-1);padding:48px max(24px,calc((100vw - 1120px)/2));font-family:inherit}.admin-page header,.admin-row{display:flex;justify-content:space-between;align-items:center;gap:20px}.admin-page header{margin:16px 0 32px}.admin-eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--accent)}.admin-page h1{font-size:36px;margin:10px 0}.admin-page h2{font-size:21px;margin:0 0 12px}.admin-page h3{font-size:15px;margin-top:24px}.admin-page p{color:var(--text-2);line-height:1.6;margin:6px 0 16px}.admin-card{padding:26px;border:1px solid var(--border-strong);background:var(--surface-1);border-radius:16px;margin:22px 0}.admin-login{max-width:420px;margin:64px auto}.admin-page label{display:flex;flex-direction:column;gap:8px;font-size:14px}.admin-page input:not([type=checkbox]){width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-2);color:var(--text-1);font:inherit;margin-bottom:18px}.admin-page button{padding:10px 16px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-2);color:var(--text-1);font:inherit;cursor:pointer;min-height:44px}.admin-page button:disabled{opacity:.5;cursor:wait}.admin-page .primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.admin-page .danger,.admin-page .admin-error{color:var(--danger-text);background:var(--danger-soft);border:1px solid var(--danger-border)}.admin-error{padding:16px;border-radius:8px}.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}.admin-stats>div{padding:24px;border:1px solid var(--border-strong);border-radius:12px;color:var(--text-2)}.admin-stats strong{display:block;font-size:30px;color:var(--text-1);margin-bottom:6px}.admin-page nav,.admin-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.admin-person{padding:16px 0;border-top:1px solid var(--border-strong);overflow-wrap:anywhere}.admin-person p{margin:4px 0}.admin-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.admin-page .admin-check{flex-direction:row;align-items:center;margin:12px 0}.admin-check input{accent-color:var(--accent)}@media(max-width:700px){.admin-row,.admin-page header{align-items:flex-start;flex-direction:column}.admin-fields{grid-template-columns:1fr}.admin-stats{gap:8px}.admin-stats>div{padding:14px;font-size:12px}.admin-page{padding:24px 16px}.admin-card{padding:18px}}
+/* ============================================================
+   admin.css — administrator panel. Colours come from index.css.
+   ============================================================ */
+.adm { min-height:100vh; display:flex; background:var(--bg); color:var(--text-1) }
 
-.admin-page select{padding:12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-2);color:var(--text-1);font:inherit;max-width:100%;margin-bottom:18px}
+/* ---- Sidebar ------------------------------------------------------ */
+.adm-side { flex:0 0 232px; box-sizing:border-box; padding:24px 16px; background:var(--surface-1); border-right:1px solid var(--border); display:flex; flex-direction:column; gap:24px; position:sticky; top:0; height:100vh }
+.adm-brand { display:flex; align-items:center; gap:10px; padding:0 8px }
+.adm-brand div { display:flex; flex-direction:column }
+.adm-brand strong { font-family:var(--font-display); font-weight:700; font-size:16px }
+.adm-brand span { font-size:12px; color:var(--text-3); font-weight:500 }
+.adm-nav { display:flex; flex-direction:column; gap:2px }
+.adm-nav button { display:flex; align-items:center; gap:12px; padding:10px 12px; min-height:42px; border:0; border-radius:var(--radius); background:transparent; color:var(--text-2); font:inherit; font-size:14px; font-weight:500; cursor:pointer; text-align:left }
+.adm-nav button:hover { background:var(--surface-2); color:var(--text-1) }
+.adm-nav button[aria-current="page"] { background:var(--accent-soft); color:var(--accent-text); font-weight:600 }
+.adm-nav-badge { margin-left:auto; min-width:22px; height:20px; padding:0 6px; box-sizing:border-box; border-radius:10px; background:var(--accent); color:var(--on-accent); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center }
+.adm-me { margin-top:auto; display:flex; align-items:center; gap:10px; padding:12px; border-radius:12px; background:var(--bg) }
+.adm-me > div { display:flex; flex-direction:column; min-width:0; flex:1 }
+.adm-me strong { font-size:14px; font-weight:600 }
+.adm-me span { font-size:12px; color:var(--text-3) }
 
-.admin-request-alert{border:2px solid var(--accent);box-shadow:0 0 0 4px var(--surface-2)}
+/* ---- Main column -------------------------------------------------- */
+.adm-main { flex:1; min-width:0; box-sizing:border-box; padding:28px clamp(20px, 3vw, 40px) 40px; display:flex; flex-direction:column; gap:20px; max-width:1320px }
+.adm-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px }
+.adm-head > div:first-child { display:flex; flex-direction:column; gap:4px }
+.adm-head h1 { margin:0; font-family:var(--font-display); font-size:28px; font-weight:600; letter-spacing:-0.02em }
+.adm-head > div:first-child > span { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-3) }
+.adm-head-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+.adm-live-dot { width:8px; height:8px; border-radius:50%; background:var(--accent) }
+.adm-muted { color:var(--text-3) }
+.adm-muted-sm { font-size:13px; color:var(--text-3) }
 
-.admin-request-notice{padding:12px 16px;border:1px solid var(--accent);border-radius:8px;background:var(--surface-2)}
-.admin-request-alert .admin-actions button{font-weight:700;min-width:150px}
+/* ---- Buttons ------------------------------------------------------ */
+.adm-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 14px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface-1); color:var(--text-1); font:inherit; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap }
+.adm-btn:hover:not(:disabled) { background:var(--surface-2) }
+.adm-btn:disabled { opacity:.55; cursor:wait }
+.adm-btn-primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent) }
+.adm-btn-primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover) }
+.adm-btn-dark { background:var(--text-1); border-color:var(--text-1); color:var(--bg) }
+.adm-btn-dark:hover:not(:disabled) { background:var(--text-2); border-color:var(--text-2) }
+.adm-btn-danger { background:var(--danger); border-color:var(--danger); color:var(--on-accent) }
+.adm-btn-danger:hover:not(:disabled) { background:var(--danger-hover); border-color:var(--danger-hover) }
+.adm-btn-danger-soft { background:var(--danger-soft); border-color:var(--danger-border); color:var(--danger-text) }
+.adm-btn-danger-soft:hover:not(:disabled) { background:var(--danger-soft); filter:brightness(0.97) }
+.adm-btn-sm { height:34px; padding:0 10px; font-size:12px }
+.adm-btn-lg { height:50px; font-size:15px }
+.adm-btn-block { width:100% }
+.adm-icon-btn { width:34px; height:34px; flex:none; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-1); color:var(--text-2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0 }
+.adm-icon-btn:hover:not(:disabled) { background:var(--surface-2) }
+.adm-icon-btn.danger { color:var(--danger-text) }
+.adm-link { border:0; background:none; padding:4px 0; color:var(--accent-text); font:inherit; font-size:13px; font-weight:600; cursor:pointer }
+.adm-link:hover { text-decoration:underline }
+
+/* ---- Banners, pills ----------------------------------------------- */
+.adm-banner { margin:0; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-radius:var(--radius); font-size:14px; line-height:1.45 }
+.adm-banner button { border:0; background:transparent; color:inherit; cursor:pointer; display:flex; padding:4px }
+.adm-banner-error { color:var(--danger-text); background:var(--danger-soft); border:1px solid var(--danger-border) }
+.adm-banner-ok { color:var(--success-text); background:var(--success-soft); border:1px solid var(--success-border) }
+.adm-pill { display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:6px; background:var(--surface-2); color:var(--text-2); font-size:12px; font-weight:600; white-space:nowrap }
+.adm-pill-accent { background:var(--accent-soft); color:var(--accent-text) }
+.adm-pill-blue { background:var(--info-soft); color:var(--info-text) }
+.adm-pill-warn { background:var(--warn-soft); color:var(--warn-text) }
+
+/* ---- Stats -------------------------------------------------------- */
+.adm-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px }
+.adm-stat { padding:18px; border-radius:16px; background:var(--surface-1); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px }
+.adm-stat span { font-size:13px; color:var(--text-3); font-weight:500 }
+.adm-stat strong { font-family:var(--font-display); font-size:30px; font-weight:600; line-height:1.1 }
+.adm-stat em { font-style:normal; font-size:12px; color:var(--text-3); font-weight:500 }
+.adm-stat em.good { color:var(--accent-text); font-weight:600 }
+.adm-stat em.warn { color:var(--warn-text); font-weight:600 }
+
+/* ---- Cards & rows ------------------------------------------------- */
+.adm-row { display:flex; flex-wrap:wrap; gap:18px; align-items:stretch }
+.adm-row-top { align-items:flex-start }
+.adm-grow-1 { flex:1 1 300px }
+.adm-grow-2 { flex:2 1 420px }
+.adm-grow-3 { flex:3 1 440px }
+.adm-card { box-sizing:border-box; min-width:0; padding:20px; border-radius:16px; background:var(--surface-1); border:1px solid var(--border); display:flex; flex-direction:column; gap:12px }
+.adm-card h2 { margin:0; font-family:var(--font-display); font-size:17px; font-weight:600 }
+.adm-card h3 { margin:0 0 4px; font-size:13px; font-weight:600; color:var(--text-2) }
+.adm-card-head { display:flex; justify-content:space-between; align-items:center; gap:10px }
+.adm-empty { margin:0; color:var(--text-3); font-size:14px; line-height:1.5 }
+.adm-pad { padding:16px 20px }
+.adm-hint { margin:0; color:var(--text-3); font-size:12px; line-height:1.5 }
+.adm-mt { margin-top:12px !important }
+
+
+.adm-list-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--border) }
+.adm-card-head + .adm-list-row, h3 + .adm-list-row { border-top:0 }
+.adm-list-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px }
+.adm-list-main strong { font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.adm-list-main span { font-size:12px; color:var(--text-3) }
+.adm-avatar { flex:none; border-radius:50%; color:#14171C; font-weight:600; display:inline-flex; align-items:center; justify-content:center }
+
+/* ---- Forms -------------------------------------------------------- */
+.adm-field { display:flex; flex-direction:column; gap:8px; font-size:13px; font-weight:600; color:var(--text-1) }
+.adm-field input, .adm-field select { height:44px; box-sizing:border-box; padding:0 12px; border-radius:var(--radius); border:1px solid var(--border-strong); background:var(--bg); color:var(--text-1); font:inherit; font-size:14px; font-weight:400; width:100%; min-width:0 }
+.adm-fields { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px }
+.adm-check { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text-2) }
+.adm-check input { width:18px; height:18px; accent-color:var(--accent) }
+.adm-form-actions { display:flex; justify-content:flex-end; gap:10px }
+
+/* ---- Users table -------------------------------------------------- */
+.adm-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
+.adm-tabs { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:12px; background:var(--surface-1); border:1px solid var(--border) }
+.adm-tabs button { height:36px; padding:0 14px; border:0; border-radius:9px; background:transparent; color:var(--text-2); font:inherit; font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px; cursor:pointer }
+.adm-tabs button span { font-size:12px; font-weight:500; opacity:.75 }
+.adm-tabs button:hover { background:var(--surface-2) }
+.adm-tabs button[aria-selected="true"] { background:var(--text-1); color:var(--bg) }
+.adm-search { display:flex; align-items:center; gap:8px; height:42px; padding:0 14px; box-sizing:border-box; border-radius:var(--radius); background:var(--surface-1); border:1px solid var(--border-strong); color:var(--text-3) }
+.adm-search input { background:transparent; border:0; outline:none; color:var(--text-1); font:inherit; font-size:14px; width:240px; max-width:50vw }
+.adm-search:focus-within { box-shadow:var(--ring) }
+.adm-table-card { padding:0; gap:0; overflow:hidden }
+.adm-table-scroll { overflow-x:auto }
+.adm-table { width:100%; min-width:760px; border-collapse:collapse; font-size:14px }
+.adm-table th { background:var(--bg); text-align:left; padding:12px 8px; font-size:12px; font-weight:600; color:var(--text-3) }
+.adm-table th:first-child, .adm-table td:first-child { padding-left:16px }
+.adm-table th:last-child, .adm-table td:last-child { padding-right:16px }
+.adm-table td { padding:12px 8px; border-top:1px solid var(--border); vertical-align:middle }
+.adm-table .num { text-align:right; font-variant-numeric:tabular-nums }
+.adm-table .end { text-align:right }
+.adm-user-cell { display:flex; align-items:center; gap:12px }
+.adm-user-cell > div { display:flex; flex-direction:column; gap:2px; min-width:0 }
+.adm-user-cell strong { font-weight:600 }
+.adm-user-cell span { font-size:12px; color:var(--text-3) }
+.adm-status { display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:500; color:var(--text-3) }
+.adm-status > span { width:8px; height:8px; border-radius:50%; background:var(--border-strong) }
+.adm-status.on { color:var(--accent-text) }
+.adm-status.on > span { background:var(--accent) }
+.adm-row-actions { display:flex; justify-content:flex-end; gap:6px }
+.adm-table-foot { padding:12px 16px; border-top:1px solid var(--border); font-size:13px; color:var(--text-3) }
+
+/* ---- Live meetings ------------------------------------------------ */
+.adm-rooms { min-width:0; display:flex; flex-direction:column; gap:10px }
+.adm-room { width:100%; text-align:left; padding:14px 16px; border-radius:var(--radius-lg); background:var(--surface-1); border:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; gap:14px; color:var(--text-1); font:inherit; cursor:pointer }
+.adm-room:hover { border-color:var(--border-strong) }
+.adm-room[aria-pressed="true"] { border:2px solid var(--accent); padding:13px 15px }
+.adm-room-main { flex:1 1 200px; min-width:0; display:flex; flex-direction:column; gap:3px }
+.adm-room-main strong { font-size:15px; font-weight:600 }
+.adm-room-main span { font-size:12px; color:var(--text-3) }
+.adm-room-fact { width:76px; display:flex; flex-direction:column; gap:2px }
+.adm-room-fact span { font-size:11px; color:var(--text-3) }
+.adm-room-fact strong { font-size:14px; font-weight:600 }
+.tabular { font-variant-numeric:tabular-nums }
+.adm-room-detail { gap:18px; position:sticky; top:20px }
+.adm-detail-head { display:flex; flex-direction:column; gap:4px }
+.adm-detail-head > span:first-child { font-size:12px; color:var(--text-3); font-weight:500 }
+.adm-detail-head h2 { font-size:20px }
+.adm-detail-head > span:last-child { font-size:13px; color:var(--text-2) }
+.adm-tiles { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px }
+.adm-tiles > div { padding:12px; border-radius:12px; background:var(--bg); display:flex; flex-direction:column; gap:4px }
+.adm-tiles span { font-size:11px; color:var(--text-3) }
+.adm-tiles strong { font-size:17px; font-weight:600 }
+
+/* ---- Login -------------------------------------------------------- */
+.adm-login { min-height:100vh; display:flex; flex-wrap:wrap; background:var(--bg); color:var(--text-1) }
+.adm-login-hero { flex:1 1 420px; box-sizing:border-box; padding:48px clamp(24px, 4vw, 64px); background:#14171C; color:#FFFFFF; display:flex; flex-direction:column; justify-content:space-between; gap:40px }
+.adm-login-brand { display:flex; align-items:center; gap:12px; font-family:var(--font-display); font-weight:700; font-size:20px }
+.adm-login-pitch { display:flex; flex-direction:column; gap:18px; max-width:460px }
+.adm-login-pitch h2 { margin:0; font-family:var(--font-display); font-size:40px; line-height:1.1; font-weight:600; letter-spacing:-0.02em }
+.adm-login-pitch p { margin:0; font-size:16px; line-height:1.55; color:#C3C8D0 }
+.adm-login-pitch ul { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:12px }
+.adm-login-pitch li { display:flex; align-items:center; gap:12px; font-size:14px; color:#E3E6EB }
+.adm-login-pitch li span { width:28px; height:28px; border-radius:8px; background:#17223A; color:#7FAAFF; display:flex; align-items:center; justify-content:center }
+.adm-login-foot { font-size:13px; color:#9AA1AD }
+.adm-login-main { flex:1 1 480px; box-sizing:border-box; padding:48px 24px; display:flex; align-items:center; justify-content:center }
+.adm-login-form { width:100%; max-width:400px; display:flex; flex-direction:column; gap:18px }
+.adm-login-head { display:flex; flex-direction:column; gap:8px; margin-bottom:10px }
+.adm-login-head .adm-pill { align-self:flex-start; height:26px }
+.adm-login-head h1 { margin:0; font-family:var(--font-display); font-size:30px; font-weight:600; letter-spacing:-0.02em }
+.adm-login-head p { margin:0; font-size:14px; color:var(--text-3) }
+.adm-login .adm-field input { height:48px; font-size:15px; background:var(--surface-1) }
+.adm-password { position:relative; display:block }
+.adm-password input { padding-right:52px }
+.adm-password button { position:absolute; right:2px; top:2px; width:44px; height:44px; border:0; background:transparent; color:var(--text-3); display:flex; align-items:center; justify-content:center; cursor:pointer }
+
+/* ---- Phones: top header + bottom tab bar ------------------------- */
+@media (max-width: 760px) {
+  .adm { flex-direction:column }
+  .adm-side { position:static; height:auto; flex:none; padding:14px 16px; border-right:0; border-bottom:1px solid var(--border); flex-direction:row; align-items:center; gap:10px }
+  .adm-brand { padding:0; flex:1 }
+  .adm-me { margin:0; padding:0; background:none; gap:8px }
+  .adm-me > div, .adm-me > .adm-avatar { display:none }
+  .adm-nav { position:fixed; left:0; right:0; bottom:0; z-index:50; flex-direction:row; gap:0; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:var(--surface-1); border-top:1px solid var(--border) }
+  .adm-nav button { flex:1; flex-direction:column; gap:3px; padding:6px 4px; font-size:11px; position:relative; align-items:center; text-align:center }
+  .adm-nav button[aria-current="page"] { background:transparent }
+  .adm-nav-badge { position:absolute; top:2px; left:calc(50% + 6px); margin:0; height:18px; min-width:18px; font-size:10px }
+  .adm-main { padding:18px 16px 96px; gap:16px }
+  .adm-head h1 { font-size:24px }
+  .adm-stats { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px }
+  .adm-stat { padding:14px }
+  .adm-stat strong { font-size:24px }
+  .adm-fields { grid-template-columns:1fr }
+  .adm-search { width:100% }
+  .adm-search input { width:100%; max-width:none }
+  .adm-room-detail { position:static }
+  .adm-login-hero { flex-basis:100%; padding:28px 24px; gap:20px }
+  .adm-login-pitch h2 { font-size:28px }
+  .adm-login-pitch ul, .adm-login-foot { display:none }
+  .adm-login-main { padding:32px 20px }
+}
+.adm-stack { min-width:0; display:flex; flex-direction:column; gap:18px }

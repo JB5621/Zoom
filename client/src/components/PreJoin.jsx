@@ -70,16 +70,30 @@ export default function PreJoin({ name, onJoin }) {
     media.getTracks().forEach(t => t.stop());
     onJoin({ camera, mic, hasAudio: !!media.getAudioTracks().length, hasVideo: !!media.getVideoTracks().length, muted: muted || !media.getAudioTracks().length, videoOff: videoOff || !media.getVideoTracks().length, speaker });
   }
-  return <main className="prejoin"><section className="meeting-card">
-    <h1>Ready to join, {name}?</h1><p>Check your devices before entering the meeting.</p>
-    <video ref={video} autoPlay muted playsInline className="preview" />
-    <div className="meeting-actions"><button className="icon-btn" onClick={() => setMuted(v => !v)} aria-pressed={muted}>{muted ? <><MicOff size={16} /> Turn microphone on</> : <><Mic size={16} /> Mute microphone</>}</button>
-      <button className="icon-btn" onClick={() => setVideoOff(v => !v)} aria-pressed={videoOff}>{videoOff ? <><VideoOff size={16} /> Turn camera on</> : <><Video size={16} /> Turn camera off</>}</button></div>
-    <label>Microphone level <meter min="0" max="100" value={level} /></label>
-    {[['videoinput', 'Camera', camera, setCamera], ['audioinput', 'Microphone', mic, setMic], ['audiooutput', 'Speaker', speaker, setSpeaker]].map(([kind, label, value, change]) =>
-      <label key={kind}>{label}<select value={value} onChange={e => { if (kind !== "audiooutput") setReady(false); setError(''); change(e.target.value); }}><option value="">System default</option>{devices.filter(d => d.kind === kind).map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `${label} ${i + 1}`}</option>)}</select></label>)}
-    <button className="icon-btn" onClick={testSpeaker}><Volume2 size={16} /> Play test sound</button>
-    {error && <p role="alert">{error}</p>}
-    <button className="primary icon-btn" disabled={!ready} onClick={join}>{ready ? <><Video size={16} /> Join meeting</> : 'Checking devices…'}</button>
-  </section></main>;
+  const devicesFor = [['videoinput', 'Camera', camera, setCamera], ['audioinput', 'Microphone', mic, setMic], ['audiooutput', 'Speaker', speaker, setSpeaker]];
+  const hasVideo = !!stream?.getVideoTracks().length;
+  return <main className="prejoin"><div className="lobby">
+    <section className="lobby-stage" aria-label="Camera preview">
+      <div className="lobby-title"><h1>Ready to join, {name}?</h1><p>Check your camera and microphone before you go in.</p></div>
+      <div className="lobby-preview">
+        <video ref={video} autoPlay muted playsInline className="preview" style={{ visibility: hasVideo && !videoOff ? 'visible' : 'hidden' }} />
+        {(!hasVideo || videoOff) && <span className="lobby-off"><VideoOff size={34} /> Camera is off</span>}
+        <span className="lobby-chip">Preview</span>
+        <div className="lobby-buttons">
+          <button className="round-btn" onClick={() => setMuted(v => !v)} aria-pressed={muted} aria-label={muted ? 'Turn microphone on' : 'Mute microphone'} title={muted ? 'Turn microphone on' : 'Mute microphone'}>{muted ? <MicOff size={24} /> : <Mic size={24} />}</button>
+          <button className="round-btn" onClick={() => setVideoOff(v => !v)} aria-pressed={videoOff} aria-label={videoOff ? 'Turn camera on' : 'Turn camera off'} title={videoOff ? 'Turn camera on' : 'Turn camera off'}>{videoOff ? <VideoOff size={24} /> : <Video size={24} />}</button>
+        </div>
+      </div>
+      <div className="lobby-level"><Mic size={16} aria-hidden="true" /><span>Microphone level</span>
+        <span className="lobby-level-bar" role="meter" aria-label="Microphone level" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level)}><span style={{ width: `${muted ? 0 : level}%` }} /></span></div>
+    </section>
+    <section className="meeting-card lobby-side" aria-labelledby="lobby-devices">
+      <h2 id="lobby-devices">Devices</h2>
+      {devicesFor.map(([kind, label, value, change]) =>
+        <label key={kind}>{label}<select value={value} onChange={e => { if (kind !== "audiooutput") setReady(false); setError(''); change(e.target.value); }}><option value="">System default</option>{devices.filter(d => d.kind === kind).map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || `${label} ${i + 1}`}</option>)}</select></label>)}
+      <button className="icon-btn" onClick={testSpeaker}><Volume2 size={16} /> Play test sound</button>
+      {error && <p role="alert">{error}</p>}
+      <button className="primary icon-btn lobby-join" disabled={!ready} onClick={join}>{ready ? <><Video size={16} /> Join meeting</> : 'Checking devices…'}</button>
+    </section>
+  </div></main>;
 }

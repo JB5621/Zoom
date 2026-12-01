@@ -25,9 +25,10 @@ export default function RecordingIndicator({
         display: "flex",
         alignItems: "center",
         gap: "clamp(6px, 1.5vw, 10px)",
-        background: "rgba(17,24,39,0.92)",
-        border: `1px solid ${isPaused ? "rgba(217,119,6,0.5)" : "rgba(220,38,38,0.5)"}`,
-        borderRadius: "10px",
+        background: isPaused ? "var(--warn-soft)" : "var(--danger-soft)",
+        border: `1px solid ${isPaused ? "var(--warn-border)" : "var(--danger-border)"}`,
+        borderRadius: "var(--radius-lg)",
+        boxShadow: "var(--shadow-modal)",
         padding: "clamp(6px, 1.5vw, 8px) clamp(10px, 2vw, 14px) clamp(6px, 1.5vw, 8px) clamp(8px, 2vw, 12px)",
         animation: "slideDown 0.25s ease",
         flexWrap: "wrap",
@@ -59,39 +60,38 @@ export default function RecordingIndicator({
       {/* Label */}
       <span
         style={{
-          color: "var(--on-well)",
-          fontSize: "clamp(0.7rem, 1.5vw, 0.82rem)",
+          color: isPaused ? "var(--warn-text)" : "var(--danger-text)",
+          fontSize: "13px",
           fontWeight: 600,
-          letterSpacing: "0.03em",
         }}
       >
-        {isPaused ? "PAUSED" : "REC"}
+        {isPaused ? "Paused" : "Recording"}
       </span>
 
       {/* Timer */}
       <span
         style={{
-          color: isPaused ? "var(--warn)" : "var(--danger-text)",
-          fontSize: "clamp(0.75rem, 1.5vw, 0.88rem)",
-          fontWeight: 700,
-          fontFamily: "monospace",
+          color: "var(--text-1)",
+          fontSize: "13px",
+          fontWeight: 600,
+          fontVariantNumeric: "tabular-nums",
           minWidth: "clamp(30px, 5vw, 44px)",
         }}
       >
         {durationLabel}
       </span>
 
-      <div style={{ width: 1, height: "clamp(14px, 2vw, 18px)", background: "rgba(255,255,255,0.12)" }} />
+      <div style={{ width: 1, height: "clamp(14px, 2vw, 18px)", background: "var(--border-strong)" }} />
 
       {/* Pause / Resume */}
       <button
         onClick={onPause}
         title={isPaused ? "Resume recording" : "Pause recording"}
         style={{
-          background: "rgba(255,255,255,0.08)",
-          border: "1px solid rgba(255,255,255,0.12)",
-          borderRadius: "clamp(6px, 1.5vw, 8px)",
-          color: "var(--on-well)",
+          background: "var(--surface-1)",
+          border: "1px solid var(--border)",
+          borderRadius: "var(--radius-sm)",
+          color: "var(--text-1)",
           padding: "clamp(3px, 1vw, 4px) clamp(6px, 1.5vw, 10px)",
           cursor: "pointer",
           fontSize: "clamp(0.7rem, 1.5vw, 0.8rem)",
@@ -104,8 +104,8 @@ export default function RecordingIndicator({
           minHeight: "44px",
           minWidth: "44px",
         }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.14)")}
-        onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.08)")}
+        onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-2)")}
+        onMouseLeave={(e) => (e.currentTarget.style.background = "var(--surface-1)")}
       >
         {isPaused ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
         {isPaused ? "Resume" : "Pause"}
@@ -117,8 +117,8 @@ export default function RecordingIndicator({
         title="Stop recording and download"
         style={{
           background: "var(--danger)",
-          border: "1px solid rgba(255,255,255,0.15)",
-          borderRadius: "clamp(6px, 1.5vw, 8px)",
+          border: "1px solid var(--danger)",
+          borderRadius: "var(--radius-sm)",
           color: "var(--on-accent)",
           padding: "clamp(3px, 1vw, 4px) clamp(8px, 1.5vw, 12px)",
           cursor: "pointer",

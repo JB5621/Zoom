@@ -599,8 +599,10 @@ export function useWebRTC(roomId, userName, interpreterToken = null, initialMedi
 
         // The host closed the meeting. Everyone gets this, the host
         // included, so one code path ends the call on every device.
-        socket.on("room-ended", () => {
-          setRoomEnded(true);
+        // `reason` says why: host-ended, admin-ended, admin-removed or
+        // time-limit (the room's hour ran out).
+        socket.on("room-ended", (data) => {
+          setRoomEnded(data?.reason || "host-ended");
           teardown();
         });
 

@@ -1,47 +1,25 @@
 // ============================================================
-// Controls.jsx — Bottom toolbar: mic, camera, screen, leave
+// Controls.jsx — bottom toolbar: room code, labelled controls, leave
 // ============================================================
-import React, { useLayoutEffect, useRef } from "react";
-import { Mic, MicOff, Video, VideoOff, Monitor, MonitorOff, MessageCircle, Settings, RecordDot, StopSquare, Globe, PhoneOff, Users } from "./icons";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Mic, MicOff, Video, VideoOff, Monitor, MonitorOff, MessageCircle, Settings, RecordDot, StopSquare, Globe, PhoneOff, Users, MoreHorizontal } from "./icons";
 
-function Btn({ onClick, active, danger, title, children }) {
+/**
+ * One toolbar button: icon over a short label. `off` marks a device that
+ * is switched off (red tint); `active` marks a panel or mode that is on.
+ */
+function Btn({ onClick, active, off, title, label, secondary, children }) {
+  const state = off ? "off" : active ? "on" : "idle";
   return (
     <button
+      className={`ctrl-btn ctrl-${state}${secondary ? " ctrl-secondary" : ""}`}
       onClick={onClick}
       title={title}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "clamp(2px, 1vw, 4px)",
-        padding: "clamp(10px, 2vw, 12px) clamp(12px, 3vw, 18px)",
-        background: danger
-          ? "var(--danger)"
-          : active
-          ? "var(--accent-soft)"
-          : "var(--surface-2)",
-        border: "1px solid",
-        borderColor: danger
-          ? "var(--danger)"
-          : active
-          ? "var(--accent)"
-          : "var(--border)",
-        borderRadius: "10px",
-        color: danger ? "var(--on-accent)" : active ? "var(--accent-text)" : "var(--text-1)",
-        cursor: "pointer",
-        minWidth: "clamp(44px, 10vw, 66px)",
-        minHeight: "44px",
-        fontFamily: "inherit",
-        fontSize: "clamp(0.8rem, 1.5vw, 0.95rem)",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.background = danger ? "var(--danger-hover)" : active ? "var(--accent-soft-hover)" : "var(--surface-3)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.background = danger ? "var(--danger)" : active ? "var(--accent-soft)" : "var(--surface-2)";
-      }}
+      aria-label={title}
+      aria-pressed={off || active ? true : false}
     >
-      <span style={{ display: "flex" }}>{children}</span>
+      <span className="ctrl-icon">{children}</span>
+      <span className="ctrl-label">{label}</span>
     </button>
   );
 }
@@ -55,6 +33,9 @@ export default function Controls({
   participantCount, roomId,
 }) {
   const barRef = useRef(null);
+  // Phones show only the main buttons; the rest live in this menu.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const fromMenu = (fn) => () => { setMoreOpen(false); fn(); };
 
   useLayoutEffect(() => {
     const el = barRef.current;
@@ -80,97 +61,69 @@ export default function Controls({
   const openInvite = onOpenInvite || (() => navigator.clipboard.writeText(window.location.href));
 
   return (
-    <div
-      ref={barRef}
-      style={{
-        position: "fixed",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        padding: "clamp(12px, 3vw, 16px) clamp(12px, 5vw, 24px) clamp(16px, 4vw, 24px)",
-        background: "var(--surface-1)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "clamp(6px, 2vw, 10px)",
-        zIndex: 100,
-        borderTop: "1px solid var(--border)",
-        flexWrap: "wrap",
-      }}
-    >
-      {/* Room code badge — inline on small/mid screens, pinned to the
-          left edge only once the toolbar is wide enough (see index.css) */}
-      <div
-        className="controls-room-badge"
-        onClick={openInvite}
-        title="Show invite link, QR code and room code"
-        style={{
-          background: "var(--surface-2)",
-          border: "1px solid var(--border)",
-          borderRadius: "10px",
-          padding: "clamp(6px, 1.5vw, 10px) clamp(10px, 2vw, 16px)",
-          cursor: "pointer",
-          flexDirection: "column",
-          alignItems: "flex-start",
-        }}
-        onMouseEnter={(e) => { e.currentTarget.style.background = "var(--surface-3)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.background = "var(--surface-2)"; }}
-      >
-        <span style={{ color: "var(--text-3)", fontSize: "clamp(0.6rem, 1.5vw, 0.7rem)", fontWeight: 600, letterSpacing: "0.05em" }}>
-          ROOM
-        </span>
-        <span
-          style={{
-            color: "var(--accent-text)",
-            fontSize: "clamp(0.75rem, 1.5vw, 0.88rem)",
-            fontWeight: 700,
-            letterSpacing: "0.12em",
-            marginTop: "clamp(2px, 0.5vw, 4px)",
-          }}
-        >
-          {roomId}
-        </span>
+    <nav ref={barRef} className="ctrl-bar" aria-label="Meeting controls">
+      {/* Room code — opens the invite panel (link, QR and password) */}
+      <div className="ctrl-side">
+        <button className="ctrl-room" onClick={openInvite} title="Show invite link, QR code and room code">
+          <span>Room</span><strong>{roomId}</strong>
+        </button>
       </div>
 
-      {/* Center controls */}
-      <Btn onClick={onToggleMute} active={isMuted} title={isMuted ? "Unmute" : "Mute"}>
-        {isMuted ? <MicOff /> : <Mic />}
-      </Btn>
-
-      <Btn onClick={onToggleVideo} active={isVideoOff} title={isVideoOff ? "Start Video" : "Stop Video"}>
-        {isVideoOff ? <VideoOff /> : <Video />}
-      </Btn>
-
-      <Btn onClick={onToggleScreen} active={isSharingScreen} title={isSharingScreen ? "Stop Sharing" : "Share Screen"}>
-        {isSharingScreen ? <MonitorOff /> : <Monitor />}
-      </Btn>
-
-      <Btn onClick={onToggleChat} active={showChat} title="Chat">
-        <MessageCircle />
-      </Btn>
-
-      <Btn onClick={onOpenSettings} title="Audio & Video Settings">
-        <Settings />
-      </Btn>
-
-      <Btn onClick={onToggleRecord} active={isRecording} title={isRecording ? "Stop Recording" : "Start Recording"}>
-        {isRecording ? <StopSquare /> : <RecordDot />}
-      </Btn>
-
-      <Btn onClick={onOpenInterpretation} active={isInterpreterActive} title="Language Interpretation">
-        <Globe />
-      </Btn>
-
-      <Btn onClick={onLeave} danger title="Leave Meeting">
-        <PhoneOff />
-      </Btn>
-
-      {/* Participant count — inline pill on small/mid screens, pinned
-          to the right edge only once the toolbar is wide enough */}
-      <div className="controls-participant-count">
-        <Users size={16} />
-        <span>{participantCount}</span>
+      <div className="ctrl-center">
+        <Btn onClick={onToggleMute} off={isMuted} title={isMuted ? "Unmute" : "Mute"} label={isMuted ? "Unmute" : "Mute"}>
+          {isMuted ? <MicOff size={22} /> : <Mic size={22} />}
+        </Btn>
+        <Btn onClick={onToggleVideo} off={isVideoOff} title={isVideoOff ? "Start Video" : "Stop Video"} label={isVideoOff ? "Start video" : "Stop video"}>
+          {isVideoOff ? <VideoOff size={22} /> : <Video size={22} />}
+        </Btn>
+        <Btn onClick={onToggleScreen} active={isSharingScreen} title={isSharingScreen ? "Stop Sharing" : "Share Screen"} label={isSharingScreen ? "Stop share" : "Share"}>
+          {isSharingScreen ? <MonitorOff size={22} /> : <Monitor size={22} />}
+        </Btn>
+        <Btn onClick={onToggleChat} active={showChat} title="Chat" label="Chat">
+          <MessageCircle size={22} />
+        </Btn>
+        <Btn secondary onClick={onToggleRecord} active={isRecording} title={isRecording ? "Stop Recording" : "Start Recording"} label={isRecording ? "Stop rec" : "Record"}>
+          {isRecording ? <StopSquare size={22} /> : <RecordDot size={22} />}
+        </Btn>
+        <Btn secondary onClick={onOpenInterpretation} active={isInterpreterActive} title="Language Interpretation" label="Interpret">
+          <Globe size={22} />
+        </Btn>
+        <Btn secondary onClick={onOpenSettings} title="Audio & Video Settings" label="Settings">
+          <Settings size={22} />
+        </Btn>
+        <button className={`ctrl-btn ctrl-more ${isRecording || isInterpreterActive || moreOpen ? "ctrl-on" : "ctrl-idle"}`}
+          onClick={() => setMoreOpen(v => !v)} aria-expanded={moreOpen} aria-haspopup="menu" aria-label="More options" title="More options">
+          <span className="ctrl-icon"><MoreHorizontal size={22} /></span>
+          <span className="ctrl-label">More</span>
+        </button>
       </div>
-    </div>
+
+      {moreOpen && <>
+        <div className="ctrl-menu-scrim" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+        <div className="ctrl-menu" role="menu" aria-label="More options"
+          onKeyDown={(e) => { if (e.key === "Escape") setMoreOpen(false); }}>
+          <button role="menuitem" autoFocus onClick={fromMenu(onToggleRecord)}>
+            {isRecording ? <StopSquare size={20} /> : <RecordDot size={20} />}
+            <span>{isRecording ? "Stop recording" : "Start recording"}</span>
+          </button>
+          <button role="menuitem" onClick={fromMenu(onOpenInterpretation)}>
+            <Globe size={20} /><span>Interpretation{isInterpreterActive ? " (on)" : ""}</span>
+          </button>
+          <button role="menuitem" onClick={fromMenu(onOpenSettings)}>
+            <Settings size={20} /><span>Audio & video settings</span>
+          </button>
+          <button role="menuitem" onClick={fromMenu(openInvite)}>
+            <Users size={20} /><span>Invite people · room {roomId}</span>
+          </button>
+        </div>
+      </>}
+
+      <div className="ctrl-side ctrl-side-end">
+        <span className="ctrl-count" title="People in this meeting"><Users size={16} /> {participantCount}</span>
+        <button className="ctrl-leave" onClick={onLeave} title="Leave Meeting">
+          <PhoneOff size={20} /> <span>Leave</span>
+        </button>
+      </div>
+    </nav>
   );
 }

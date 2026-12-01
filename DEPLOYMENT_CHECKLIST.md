@@ -44,7 +44,7 @@
 - [ ] HTTPS enabled (required for camera/mic access)
 - [ ] SSL certificate valid and non-expired
 - [ ] CORS properly configured for your domain
-- [ ] Firewall allows port 5000 (or your PORT)
+- [ ] Firewall allows port 5001 (or your PORT)
 - [ ] WebSocket (ws:/wss://) traffic allowed
 - [ ] Rate limiting configured for `/api/rooms`
 
@@ -136,11 +136,11 @@ npm install --production
 ### Start Phase
 ```bash
 # Set environment
-export PORT=5000
+export PORT=5001
 export NODE_ENV=production
 
 # Or on Windows
-set PORT=5000
+set PORT=5001
 set NODE_ENV=production
 
 # Start server
@@ -150,13 +150,13 @@ node server.js
 ### Verify Phase
 ```bash
 # Check server running
-curl https://localhost:5000/
+curl https://localhost:5001/
 
 # Check build files served
-curl https://localhost:5000/assets/index-*.js
+curl https://localhost:5001/assets/index-*.js
 
 # Create test room
-curl -X POST https://localhost:5000/api/rooms
+curl -X POST https://localhost:5001/api/rooms
 ```
 
 ---

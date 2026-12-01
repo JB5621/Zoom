@@ -1,7 +1,9 @@
 // ============================================================
-// VideoPlayer.jsx — video tile with optional admin crown badge
+// VideoPlayer.jsx — video tile: name chip, mute icon, host chip
 // ============================================================
 import React, { useRef, useEffect, useMemo } from "react";
+import { MicOff } from "./icons";
+import { avatarColor } from "../lib/avatar";
 
 // A media element does not reliably mix multiple audio tracks across browsers.
 // Keep microphone audio on the video and render each additional track separately.
@@ -42,13 +44,18 @@ function VideoPlayer({ stream, label, isMuted, isVideoOff, isLocal, isAdmin, pee
 
   const initials = (label || "?")
     .split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const avatar = avatarColor(label);
+  const chip = {
+    position:"absolute", height:"28px", padding:"0 10px", borderRadius:"8px",
+    background:"var(--chip-light)", color:"var(--on-chip-light)",
+    display:"flex", alignItems:"center", gap:"6px",
+    fontSize:"13px", fontWeight:500, maxWidth:"calc(100% - 24px)", boxSizing:"border-box",
+  };
 
   return (
     <div style={{
-      position:"relative", background:"var(--well)", borderRadius:"10px",
-      overflow:"hidden", border: isAdmin
-        ? "2px solid var(--warn)"
-        : "1px solid var(--border)",
+      position:"relative", background: isVideoOff ? "var(--tile-off)" : "var(--well)", borderRadius:"16px",
+      overflow:"hidden",
       display:"flex", alignItems:"center", justifyContent:"center",
       ...style,
     }}>
@@ -69,56 +76,29 @@ function VideoPlayer({ stream, label, isMuted, isVideoOff, isLocal, isAdmin, pee
       {/* Avatar when video is off */}
       {isVideoOff && (
         <div style={{
-          width:"clamp(48px, 15vw, 72px)", height:"clamp(48px, 15vw, 72px)", borderRadius:"50%",
-          background:"var(--accent)",
+          width:"clamp(52px, 14vw, 84px)", height:"clamp(52px, 14vw, 84px)", borderRadius:"50%",
+          background:avatar, color:"#14171C",
           display:"flex", alignItems:"center", justifyContent:"center",
-          fontWeight:700, fontSize:"clamp(1rem, 3vw, 1.6rem)", color:"var(--on-accent)",
+          fontFamily:"var(--font-display)", fontWeight:600, fontSize:"clamp(1.1rem, 3vw, 1.75rem)",
         }}>
           {initials}
         </div>
       )}
 
-      {/* Admin badge — top-right corner */}
+      {/* Host chip — top-right corner */}
       {isAdmin && (
-        <div style={{
-          position:"absolute", top:"clamp(6px, 2vw, 10px)", right:"clamp(6px, 2vw, 10px)",
-          background:"var(--chip-dark)",
-          border:"1px solid rgba(245,158,11,0.5)",
-          borderRadius:"6px", padding:"clamp(2px, 1vw, 3px) clamp(5px, 1.5vw, 8px)",
-          display:"flex", alignItems:"center", gap:"clamp(3px, 1vw, 5px)",
-        }}>
-          <span style={{
-            color:"var(--warn)", fontSize:"clamp(0.55rem, 1.5vw, 0.68rem)", fontWeight:700,
-            letterSpacing:"0.06em",
-          }}>ADMIN</span>
-        </div>
+        <span style={{ ...chip, top:"12px", right:"12px", background:"var(--warn)", color:"#FFFFFF", fontSize:"12px", fontWeight:600 }}>
+          Host
+        </span>
       )}
 
-      {/* Bottom label bar */}
-      <div style={{
-        position:"absolute", bottom:0, left:0, right:0,
-        padding:"clamp(16px, 4vw, 28px) clamp(8px, 2vw, 14px) clamp(6px, 2vw, 12px)",
-        background:"linear-gradient(to top,rgba(0,0,0,0.8),transparent)",
-        display:"flex", alignItems:"center", gap:"clamp(4px, 1vw, 8px)",
-      }}>
-        <span style={{
-          color:"#fff", fontSize:"clamp(0.7rem, 2vw, 0.82rem)", fontWeight:500,
-          textShadow:"0 1px 3px rgba(0,0,0,0.5)",
-          overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap",
-        }}>
+      {/* Name chip — bottom-left, with a red mic-off icon when muted */}
+      <span style={{ ...chip, left:"12px", bottom:"12px" }}>
+        {isMuted && <MicOff size={14} role="img" aria-label="Muted" style={{ color:"#B42328", flexShrink:0 }} />}
+        <span style={{ overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
           {label || "Unknown"}{isLocal && " (You)"}
         </span>
-        {isAdmin && (
-          <span style={{ color:"var(--warn)", fontSize:"clamp(0.6rem, 1.5vw, 0.7rem)", fontWeight:700 }}>ADMIN</span>
-        )}
-        {isMuted && (
-          <span style={{
-            marginLeft:"auto", background:"var(--danger)", borderRadius:"clamp(4px, 1vw, 6px)",
-            padding:"clamp(1px, 0.5vw, 2px) clamp(4px, 1vw, 7px)", fontSize:"clamp(0.6rem, 1.5vw, 0.7rem)",
-            color:"var(--on-accent)", fontWeight:600, flexShrink:0,
-          }}>MUTED</span>
-        )}
-      </div>
+      </span>
     </div>
   );
 }

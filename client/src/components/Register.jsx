@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthState";
 import S, { focusInput, blurInput } from "./pageStyles";
+import Brand from "./Brand";
 import { LoadingScreen } from "./LoadingScreen";
 import ThemeToggle from "./ThemeToggle";
 import { UserPlus } from "./icons";
@@ -40,7 +41,7 @@ export default function Register() {
   return (
     <div className="home-page" style={S.page}>
       <ThemeToggle />
-      <div style={S.logo}>Oguz Meeting</div>
+      <Brand />
       <p style={S.tagline}>Create an account to start meeting.</p>
 
       <div className="home-card" style={S.card}>

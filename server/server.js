@@ -503,10 +503,11 @@ function broadcastInterpretation(roomId) {
  * away — `getRoom` returning undefined is what makes every other
  * handler a no-op for this room from here on.
  */
-function endRoom(room, { silent = false } = {}) {
-  for (const child of room.breakouts || []) { const r = getRoom(child.id); if (r) endRoom(r); }
+function endRoom(room, { silent = false, reason = "host-ended" } = {}) {
+  clearTimeout(room.expiryTimer);
+  for (const child of room.breakouts || []) { const r = getRoom(child.id); if (r) endRoom(r, { reason }); }
   const roomId = room.id;
-  if (!silent) io.to(roomId).emit("room-ended", { reason: "host-ended" });
+  if (!silent) io.to(roomId).emit("room-ended", { reason });
   rooms.delete(roomId);
   for (const socket of io.sockets.sockets.values()) {
     if (socket.pendingRoomId === roomId) { socket.emit("room-ended", { reason: "admin-ended" }); socket.pendingRoomId = null; }
@@ -534,7 +535,26 @@ function endRoom(room, { silent = false } = {}) {
   for (const [token, entry] of interpreterTokens) {
     if (entry.roomId === roomId) interpreterTokens.delete(token);
   }
-  console.log(`[ROOM] ${roomId} ended by host`);
+  console.log(`[ROOM] ${roomId} ended (${reason})`);
+}
+
+// Every room closes itself once its time is up (ROOM_MAX_MINUTES, default 60).
+const ROOM_LIFETIME_MS = Math.max(0.01, Number(process.env.ROOM_MAX_MINUTES) || 60) * 60 * 1000;
+function startRoomClock(room) {
+  room.expiresAt = Date.now() + ROOM_LIFETIME_MS;
+  room.expiryTimer = setTimeout(() => {
+    if (rooms.get(room.id) === room) endRoom(room, { reason: "time-limit" });
+  }, ROOM_LIFETIME_MS);
+  room.expiryTimer.unref?.();
+}
+
+// The open room a person created themselves (breakouts and rooms the
+// admin opened on their behalf do not count). One per person at a time.
+function openRoomOf(userId) {
+  return [...rooms.values()].find(r => r.creatorId === userId && !r.parentRoomId && !r.byAdmin) || null;
+}
+function oneRoomError(res, room) {
+  return res.status(409).json({ error: `You already have an open room (${room.id}). Each person can have one room at a time: rejoin it, or end it first.`, roomId: room.id, code: "room-limit" });
 }
 
 // ── REST: Create room ─────────────────────────────────────────
@@ -564,6 +584,7 @@ function createMeeting(req, res, passwordRecord) {
     passwordHash: passwordRecord ? passwordRecord.passwordHash : (rawPassword ? hashPassword(rawPassword, passwordSalt) : null),
   });
   initMeeting(rooms.get(roomId));
+  startRoomClock(rooms.get(roomId));
   // The creator gets a pass straight away so they are not asked for the
   // password they just chose.
   res.json({
@@ -572,22 +593,53 @@ function createMeeting(req, res, passwordRecord) {
     pass: rooms.get(roomId).passwordHash ? issueRoomPass(roomId) : null,
   });
 }
-// A user requests a room; only an admin decision can allocate it.
+// A user creates a room (or a scheduled meeting) directly: no administrator
+// approval. The admin can still switch room creation off per account.
+// The response keeps the request shape so a client can look it up again.
+function approveRequest(request, owner) {
+  createMeeting({ authUser: owner, body: {} }, { json(result) { request.result = result; } }, request);
+  if (request.schedule) {
+    const meeting = schedules.add(owner.id, request.schedule);
+    request.result.meetingId = meeting.id;
+    endRoom(rooms.get(request.result.roomId));
+  }
+  request.state = "approved";
+}
 app.post(["/api/room-requests", "/api/rooms"], requireAuth, roomLimiter, (req, res) => {
-  if (req.authUser.canCreateRooms === false) return res.status(403).json({ error: "The administrator has disabled room creation requests for your account." });
+  if (req.authUser.canCreateRooms === false) return res.status(403).json({ error: "The administrator has disabled room creation for your account." });
   const password = typeof req.body?.password === "string" ? req.body.password.trim() : "";
   if (password && password.length < 4) return res.status(400).json({ error: "Room password must be at least 4 characters." });
-  const existing = [...roomCreationRequests.values()].find(request => request.userId === req.authUser.id && request.state === "pending");
-  if (existing) {
-    if (!!existing.schedule !== !!req.body?.scheduledAt) return res.status(409).json({ error: "You already have a meeting request waiting for administrator approval." });
-    return res.status(202).json({ requestId: existing.id, state: existing.state });
-  }
   let schedule;
   try { schedule = scheduleFields(req.body); } catch (err) { return res.status(400).json({ error: err.message }); }
+  const open = !schedule && openRoomOf(req.authUser.id);
+  if (open) return oneRoomError(res, open);
   const request = { schedule, id: uuidv4(), userId: req.authUser.id, state: "pending", createdAt: Date.now(),
     ...(password ? createPasswordRecord(password) : { passwordSalt: null, passwordHash: null }) };
+  approveRequest(request, req.authUser);
   roomCreationRequests.set(request.id, request);
-  res.status(202).json({ requestId: request.id, state: request.state });
+  const { roomId, hasPassword, pass, meetingId } = request.result;
+  res.status(201).json({ requestId: request.id, state: request.state,
+    meetingId: meetingId || null, roomId: meetingId ? null : roomId, hasPassword, pass: meetingId ? null : pass });
+});
+// The signed-in person's own open room, so the dashboard can offer to
+// rejoin it or end it. A fresh pass lets the creator back into a room
+// that has a password without typing it again.
+app.get("/api/my-room", requireAuth, (req, res) => {
+  const room = openRoomOf(req.authUser.id);
+  if (!room) return res.json({ room: null });
+  res.json({ room: {
+    roomId: room.id,
+    participantCount: room.participants.size,
+    endsInMs: room.expiresAt ? Math.max(0, room.expiresAt - Date.now()) : null,
+    hasPassword: !!room.passwordHash,
+    pass: room.passwordHash ? issueRoomPass(room.id) : null,
+  } });
+});
+app.delete("/api/my-room", requireAuth, (req, res) => {
+  const room = openRoomOf(req.authUser.id);
+  if (!room) return res.status(404).json({ error: "You have no open room." });
+  endRoom(room);
+  res.json({ ok: true, roomId: room.id });
 });
 app.get("/api/room-requests/:id", requireAuth, (req, res) => {
   const request = roomCreationRequests.get(req.params.id);
@@ -606,20 +658,17 @@ app.post("/api/admin/room-requests/:id/decision", (req, res) => {
   if (!owner) return res.status(404).json({ error: "User no longer exists." });
   if (!req.body.approve) { request.state = "rejected"; return res.json({ ok: true }); }
   if (owner.canCreateRooms === false) return res.status(403).json({ error: "Room creation requests are disabled for this user. Enable permission first or reject this request." });
-  createMeeting({ authUser: owner, body: {} }, { json(result) { request.result = result; } }, request);
-  if (request.schedule) {
-    const meeting = schedules.add(owner.id, request.schedule);
-    request.result.meetingId = meeting.id;
-    endRoom(rooms.get(request.result.roomId));
-  }
-  request.state = "approved";
+  approveRequest(request, owner);
   res.json({ ok: true, roomId: request.result.roomId });
 });
 app.post("/api/admin/rooms", (req, res) => {
   const owner = users.find(user => user.id === req.body?.creatorId);
   if (!owner) return res.status(400).json({ error: "Select a room creator." });
   req.authUser = owner;
-  createMeeting(req, res);
+  createMeeting(req, { status: (code) => res.status(code), json(result) {
+    if (result.roomId && rooms.get(result.roomId)) rooms.get(result.roomId).byAdmin = true;
+    return res.json(result);
+  } });
 });
 
 // Scheduled links persist across restarts; only the organizer starts each session.
@@ -637,6 +686,8 @@ app.post("/api/meetings/:id/join", requireAuth, (req, res) => {
     if (meeting.creatorId !== req.authUser.id) return res.status(409).json({ error: "Waiting for the organizer to start this meeting." });
     const owner = users.find(u => u.id === meeting.creatorId);
     if (owner.canCreateRooms === false) return res.status(403).json({ error: "Room creation is disabled for this account." });
+    const open = openRoomOf(owner.id);
+    if (open) return oneRoomError(res, open);
     let result;
     createMeeting({ authUser: owner, body: { title: meeting.title } }, { json: value => { result = value; } });
     room = getRoom(result.roomId); room.scheduleId = meeting.id;
@@ -997,21 +1048,16 @@ io.on("connection", (socket) => {
 
       if (room.spotlightId === socket.id) room.spotlightId = null;
       io.to(roomId).emit("meeting-state", meetingState(room));
-      if (room.participants.size === 0 && room.interpreters.size === 0 && !room.parentRoomId) {
-        setTimeout(() => {
-          const r = getRoom(roomId);
-          if (r && r.participants.size === 0 && r.interpreters.size === 0) {
-            endRoom(r);
-            console.log(`[ROOM] ${roomId} deleted`);
-          }
-        }, 60_000);
-      }
+      // An empty room is NOT deleted: its code, link and QR keep working
+      // until its creator ends it or its time limit runs out.
     }
     console.log(`[-] ${socket.id}`);
   });
 });
 
-app.get("/api/health", (req, res) => res.json({ ok: true, roomCreationApproval: true }));
+// `instantRooms` tells scripts/dev-start.cjs this backend is current: rooms
+// are created at once (no admin approval), one per person, with a time limit.
+app.get("/api/health", (req, res) => res.json({ ok: true, roomCreationApproval: false, instantRooms: true }));
 app.use("/api", (req, res) => res.status(404).json({ error: "API endpoint not found. Restart the backend server if it is out of date." }));
 
 // ── SPA fallback: Serve index.html for all non-API routes ────
@@ -1021,7 +1067,7 @@ app.get("*", (req, res) => {
   });
 });
 
-const PORT = Number(process.env.PORT || 5000);
+const PORT = Number(process.env.PORT || 5001);
 const serverIsHttps = server instanceof https.Server;
 
 server.on("error", (err) => {

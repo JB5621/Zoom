@@ -29,12 +29,15 @@ export function useMeetingFeatures({ socketRef, isConnected, request, isMuted, r
       activeTimers.add(timer);
     };
     const moveTo = data => setMove(data);
-    socket.on('meeting-state', setState); socket.on('reaction', reaction);
+    // Stamp each update with when it arrived, so `endsInMs` (time left,
+    // counted by the server) can be turned into a local deadline.
+    const receive = value => setState({ ...value, receivedAt: Date.now() });
+    socket.on('meeting-state', receive); socket.on('reaction', reaction);
     socket.on('caption', caption); socket.on('breakout-move', moveTo);
     // Fetch a snapshot if the initial join events beat React's effect.
-    request('meeting-state-get').then(value => value.state && setState(value.state)).catch(() => {});
+    request('meeting-state-get').then(value => value.state && receive(value.state)).catch(() => {});
     return () => {
-      socket.off('meeting-state', setState); socket.off('reaction', reaction);
+      socket.off('meeting-state', receive); socket.off('reaction', reaction);
       socket.off('caption', caption); socket.off('breakout-move', moveTo);
       for (const timer of activeTimers) clearTimeout(timer);
       activeTimers.clear();

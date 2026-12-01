@@ -14,6 +14,8 @@ function meetingState(room) {
   initMeeting(room);
   return { locked: room.locked, allowScreenShare: room.allowScreenShare,
     spotlightId: room.spotlightId, title: room.title || '', parentRoomId: room.parentRoomId || null,
+    // Milliseconds until the room closes itself, so client clocks need not agree.
+    endsInMs: room.expiresAt ? Math.max(0, room.expiresAt - Date.now()) : null,
     breakouts: room.breakouts.map(r => ({ id: r.id, name: r.name })),
     participants: [...room.participants.values(), ...room.interpreters.values()] };
 }
@@ -136,7 +138,8 @@ function registerMeetingFeatures(io, socket, { getRoom, rooms, endRoom, sfu }) {
       const child = { id, title: name, creatorId: room.creatorId, parentRoomId: room.id,
         approved: new Set(), denied: new Set(), pending: new Map(), createdAt: new Date(),
         adminId: null, participants: new Map(), interpreters: new Map(), interpretationChannels: [], presenterId: null,
-        assignedUsers: new Set([socket.accountId]), passwordHash: null };
+        assignedUsers: new Set([socket.accountId]), passwordHash: null,
+        expiresAt: room.expiresAt || null };  // closes with the main room
       initMeeting(child); rooms.set(id, child); room.breakouts.push({ id, name });
     }
     publish(room);

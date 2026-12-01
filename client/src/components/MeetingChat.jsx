@@ -36,9 +36,9 @@ export default function MeetingChat({ messages, onSend, myId, participants, onCl
     const url = URL.createObjectURL(new Blob([body], { type: 'text/plain' }));
     const a = document.createElement('a'); a.href = url; a.download = 'meeting-chat.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
-  return <aside className="meeting-chat"><header><h2>Meeting chat</h2><button aria-label="Close chat" onClick={onClose}>✕</button></header>
+  return <aside className="meeting-chat"><header><h2>Meeting chat</h2><button aria-label="Close chat" onClick={onClose}><X size={18} /></button></header>
     <button className="icon-btn" onClick={exportChat}><Download size={16} /> Download chat</button>
-    <div className="chat-log" aria-live="polite">{messages.map(m => <article key={m.id} className={`chat-entry ${m.to ? 'private' : ''}`}><strong>{m.from === myId ? 'You' : m.userName}</strong>
+    <div className="chat-log" aria-live="polite">{messages.map(m => <article key={m.id} className={`chat-entry ${m.to ? 'private' : ''} ${m.from === myId ? 'mine' : ''}`}><strong>{m.from === myId ? 'You' : m.userName}</strong>
       <small>{m.to ? `Private · to ${m.toName}` : 'Everyone'} · {new Date(m.timestamp).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small>
       <p>{m.message}</p>{m.file && <button onClick={() => downloadFile(m.file)}>↓ {m.file.name} ({Math.ceil(m.file.size / 1024)} KB)</button>}</article>)}<div ref={bottom} /></div>
     <form onSubmit={send}><label>Send to <select value={to} onChange={e => setTo(e.target.value)}><option value="">Everyone</option>{participants.filter(p => p.socketId !== myId).map(p => <option key={p.socketId} value={p.socketId}>{p.userName}</option>)}</select></label>

@@ -4,7 +4,7 @@
 # This script starts the production server
 # Prerequisites: npm run build must be executed in client/ first
 
-PORT=${PORT:-5000}
+PORT=${PORT:-5001}
 NODE_ENV=production
 HTTPS=${HTTPS:-true}
 SSL_KEY_PATH=${SSL_KEY_PATH:-certs/localhost-key.pem}
