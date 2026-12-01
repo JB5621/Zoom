@@ -24,5 +24,8 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "allowScripts": {
+    "mediasoup@3.27.1": true
   }
 }
